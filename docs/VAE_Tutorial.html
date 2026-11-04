@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="An intuitive, story-driven tutorial on VAEs, from modeling p(x) and latent generative models to posterior inference, ELBO, KL divergence, reparameterization, and PyTorch." name="description"/>
+<title>Variational Autoencoders from First Principles — A Story-Driven Tutorial</title>
+<style>
+:root{--bg:#f7f9fc;--paper:#fff;--ink:#182536;--muted:#5c6a7c;--line:#dde5ee;--soft:#eff4f8;--blue:#237fb5;--blue-bg:#e9f5fc;--orange:#c96d3f;--orange-bg:#fff1e8;--purple:#7359bd;--purple-bg:#f1edff;--green:#247e70;--green-bg:#e9f7f3;--gold:#9b7421;--gold-bg:#fff8df;--shadow:0 12px 36px rgba(24,37,54,.07);--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.73;font-size:16px}button,select{font:inherit}button{cursor:pointer}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}h1,h2,h3,h4{line-height:1.25;letter-spacing:-.028em}h1{font-size:clamp(2.5rem,5vw,4.65rem);line-height:1.08;margin:19px 0 22px;max-width:870px}h2{font-size:clamp(1.65rem,3vw,2.2rem);margin:0 0 17px}h3{font-size:1.18rem;margin:28px 0 10px}h4{font-size:1rem;margin:0 0 5px}p{margin:0 0 16px}strong{font-weight:710}ul,ol{margin:10px 0 20px;padding-left:24px}li{margin:5px 0}small,.tiny{font-size:.81rem}code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace}code:not(pre code){background:var(--soft);padding:.14em .35em;border-radius:5px;font-size:.91em}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #61acdf;outline-offset:3px}.reading-progress{height:4px;position:fixed;top:0;left:0;z-index:15;background:var(--blue);width:0;transition:width .08s linear}.shell{display:grid;grid-template-columns:258px minmax(0,920px);gap:clamp(22px,4vw,76px);max-width:1350px;margin:auto;padding:0 32px 90px}.sidebar{position:sticky;top:0;height:100vh;align-self:start;overflow:auto;padding:29px 10px 30px 0;scrollbar-width:thin}.brand{font-size:1rem;font-weight:820;letter-spacing:-.035em;margin-bottom:23px}.brand .dot{display:inline-block;width:11px;height:11px;background:var(--blue);border-radius:50%;margin-right:9px}.toc-tag{font-size:.7rem;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:16px 0 9px}.toc a{display:block;padding:7px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.87rem;line-height:1.45;margin:2px 0}.toc a:hover,.toc a.active{background:var(--blue-bg);color:var(--blue)}.sidebar-foot{margin:22px 10px;color:var(--muted);font-size:.76rem;border-top:1px solid var(--line);padding-top:14px}.main{min-width:0}.hero{padding:82px 0 52px;border-bottom:1px solid var(--line)}.eyebrow{display:inline-block;border:1px solid var(--line);padding:5px 12px;border-radius:100px;color:var(--muted);background:var(--paper);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.71rem}.lead{max-width:780px;font-size:1.2rem;color:#46596e;line-height:1.7}.hero-meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.84rem;margin-top:25px}.pill{background:var(--paper);border:1px solid var(--line);padding:5px 10px;border-radius:100px}.lesson{padding:63px 0 49px;border-bottom:1px solid var(--line)}.section-no{color:var(--blue);font-weight:800;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;display:block;margin-bottom:13px}.why{border-left:4px solid var(--blue);padding:17px 20px;background:var(--blue-bg);border-radius:0 11px 11px 0;margin:23px 0 26px}.why .label{font-weight:800;display:block;color:var(--blue);font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}.why p{margin:0}.decision{display:flex;align-items:flex-start;gap:13px;padding:17px 20px;border:1px solid #d4e7df;background:var(--green-bg);border-radius:12px;margin:24px 0}.decision .tag{font-weight:800;color:var(--green);font-size:.76rem;letter-spacing:.07em;white-space:nowrap}.decision p{margin:0}.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:23px 0;box-shadow:var(--shadow)}.card.compact{padding:18px}.card-title{font-size:.83rem;font-weight:820;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:13px}.formula{background:#f0f5f9;border:1px solid var(--line);border-radius:11px;padding:18px 17px;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:clamp(1.08rem,2.1vw,1.36rem);line-height:1.75;text-align:center;margin:18px 0;overflow-x:auto;white-space:nowrap;color:#1c3447}.formula .stack{display:block;font-size:.9em}.formula small{display:block;color:var(--muted);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:.71rem;letter-spacing:.01em;margin-top:8px;white-space:normal}.formula.purple{background:var(--purple-bg);border-color:#ddd5fb}.formula.green{background:var(--green-bg);border-color:#d0e9e0}.math-inline{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:1.065em;white-space:nowrap}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;line-height:1.2;text-align:center;font-size:.82em;white-space:nowrap}.frac .top{padding:0 5px 3px;border-bottom:1.6px solid currentColor}.frac .bottom{padding-top:3px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.tile{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:18px}.tile p:last-child{margin:0}.tile.blue{border-top:3px solid var(--blue)}.tile.orange{border-top:3px solid var(--orange)}.tile.purple{border-top:3px solid var(--purple)}.tile.green{border-top:3px solid var(--green)}.muted{color:var(--muted)}.flow{display:flex;align-items:stretch;gap:6px;justify-content:center;overflow-x:auto;padding:6px 2px 10px}.flow-node{border:1px solid var(--line);border-radius:12px;padding:13px 12px;min-width:100px;flex:1;text-align:center;background:var(--paper);display:flex;flex-direction:column;justify-content:center}.flow-node b{display:block;line-height:1.25;font-size:.91rem}.flow-node span{font-size:.73rem;color:var(--muted);line-height:1.4;margin-top:3px}.flow-node.enc{background:var(--blue-bg);border-color:#b5dced}.flow-node.dec{background:var(--orange-bg);border-color:#ebc4af}.flow-node.prior{background:var(--purple-bg);border-color:#cec4f2}.flow-node.noise{background:var(--gold-bg);border-color:#e8d4a6}.arrow{align-self:center;font-size:1.4rem;color:#8494a3;flex:none}.diagram-label{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin:16px 0 9px}.note{border-radius:11px;background:var(--soft);padding:16px 18px;margin:19px 0;font-size:.94rem}.note p:last-child{margin:0}.note.warning{background:var(--gold-bg)}.note strong{color:var(--ink)}.steps{counter-reset:steps;list-style:none;padding:0}.steps li{counter-increment:steps;padding:7px 0 12px 46px;position:relative;margin:0}.steps li:before{content:counter(steps);position:absolute;left:1px;top:8px;width:28px;height:28px;background:var(--blue-bg);color:var(--blue);border:1px solid #c8e1f2;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem}.subtle{font-size:.88rem;color:var(--muted)}.legend{display:flex;gap:18px;flex-wrap:wrap;margin:9px 0;font-size:.81rem;color:var(--muted)}.legend span:before{content:"";width:9px;height:9px;display:inline-block;margin-right:7px;border-radius:50%;background:var(--blue)}.legend .orange:before{background:var(--orange)}.legend .violet:before{background:var(--purple)}.legend .gold:before{background:var(--gold)}.plot{width:100%;height:auto;display:block;border-radius:10px;background:#fbfcfe}.switches{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.switches button,.smallbutton{padding:7px 13px;border:1px solid var(--line);background:var(--paper);border-radius:10px;color:var(--ink);font-size:.87rem;font-weight:650}.switches button[aria-pressed="true"],.smallbutton:hover{background:var(--blue-bg);color:var(--blue);border-color:#b2d7ed}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:23px;margin:22px 0}.sliderline{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.9rem;margin-bottom:7px}input[type=range]{accent-color:var(--blue);width:100%}.operator{display:inline-block;font-weight:750;color:var(--blue)}.theorem{border:1px solid #d6caef;background:var(--purple-bg);border-radius:12px;padding:17px 19px;margin:22px 0}.theorem strong{color:var(--purple)}.table-scroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:var(--paper);margin:20px 0}table{width:100%;border-collapse:collapse;min-width:550px}th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);font-size:.83rem}td{font-size:.91rem}tr:last-child td{border-bottom:none}details{background:var(--paper);border:1px solid var(--line);padding:16px 20px;border-radius:12px;margin:12px 0}summary{cursor:pointer;font-weight:750;line-height:1.4}details[open] summary{margin-bottom:16px}details p:last-child{margin-bottom:0}pre{margin:0;white-space:pre;overflow-x:auto;font-size:.81rem;line-height:1.66;tab-size:4}.codebox{border-radius:13px;overflow:hidden;background:#172637;color:#eaf1f7;margin:22px 0;border:1px solid #263a4d}.codehead{background:#213448;color:#bed3e3;font-size:.76rem;letter-spacing:.04em;padding:11px 16px;font-weight:800;display:flex;justify-content:space-between}.codebox pre{padding:20px;max-height:680px;overflow:auto}.token-comment{color:#8aabba}.quiz{border:1px solid var(--line);background:var(--paper);border-radius:13px;padding:18px 20px;margin:16px 0}.quiz p{font-weight:700}.quiz button{display:block;width:100%;text-align:left;background:var(--soft);border:1px solid var(--line);margin:8px 0;border-radius:9px;padding:10px 12px}.quiz button:hover{border-color:#8cbfe0}.quiz .feedback{margin:10px 0 0;padding:12px;border-radius:9px;background:var(--green-bg);display:none;font-size:.91rem}.quiz .feedback.bad{background:var(--gold-bg)}.footer{padding:50px 0 20px;color:var(--muted);font-size:.88rem}.footer b{color:var(--ink)}.topline{display:flex;justify-content:space-between;gap:16px;align-items:center}.print-btn{background:var(--paper);border:1px solid var(--line);border-radius:100px;padding:7px 12px;color:var(--muted);font-size:.78rem;font-weight:700}.print-btn:hover{color:var(--blue)}.callout-title{font-size:.75rem;color:var(--purple);font-weight:800;letter-spacing:.08em;text-transform:uppercase}.dim{opacity:.75}.anchor{scroll-margin-top:24px}
+@media(max-width:1060px){.shell{grid-template-columns:202px minmax(0,1fr);gap:28px;padding:0 23px 70px}.sidebar{font-size:.9rem}.toc a{font-size:.79rem;padding:7px}.hero{padding-top:65px}}
+@media(max-width:780px){.shell{display:block;padding:0 19px 55px}.sidebar{position:static;height:auto;padding:18px 0 4px;border-bottom:1px solid var(--line)}.brand{margin-bottom:4px}.toc-tag,.toc,.sidebar-foot{display:none}.hero{padding:45px 0 40px}.lesson{padding:46px 0 38px}.two,.sliders{grid-template-columns:1fr}.flow{justify-content:flex-start}.flow-node{min-width:90px}.arrow{font-size:1.05rem}.card{padding:16px}.formula{font-size:1.05rem}.lead{font-size:1.07rem}}
+@media print{html,body{background:#fff;color:#000}.reading-progress,.sidebar,.print-btn,.switches,.quiz{display:none!important}.shell{display:block;max-width:100%;padding:0}.hero{padding:10px 0 25px}.lesson{break-inside:auto;padding:25px 0}.card,.tile,details,.why,.note,.decision{box-shadow:none;break-inside:avoid}details:not([open])>*:not(summary){display:block}.codebox pre{max-height:none;color:#000;background:#eee}.codebox{background:#eee;color:#000}h2,h3{break-after:avoid}a{color:#000;text-decoration:none}@page{margin:15mm}}
+
+/* Editorial additions for narrative edition */
+.lesson>p{max-width:830px}.lesson>p+p{margin-top:5px}.lesson h3{margin-top:31px}.lesson .card p:last-child{margin-bottom:0}.flow-node{min-width:91px}.hero .card{box-shadow:0 10px 28px rgba(24,37,54,.05)}.lesson>h2{margin-bottom:23px}
+
+@media(max-width:560px){.hero .flow{display:flex;flex-direction:column;gap:2px;overflow:visible}.hero .flow .flow-node{width:100%}.hero .flow .arrow{transform:rotate(90deg);font-size:1.15rem;line-height:1.25}}
+</style>
+</head>
+<body>
+<div aria-hidden="true" class="reading-progress" id="progress"></div>
+<div class="shell">
+<aside aria-label="Tutorial navigation" class="sidebar">
+<div class="brand"><span class="dot"></span> VAE · From first principles</div>
+<div class="toc-tag">The learning path</div>
+<nav class="toc" id="toc">
+<a href="#big-picture">01 · The data distribution</a><a href="#latent-model">02 · Latent-variable model</a><a href="#likelihood">03 · Marginal likelihood</a><a href="#inference">04 · Posterior &amp; encoder</a><a href="#elbo">05 · ELBO</a><a href="#kl">06 · KL &amp; prior</a><a href="#reparam">07 · Reparameterization</a><a href="#full-model">08 · Training &amp; generation</a><a href="#implementation">09 · PyTorch walkthrough</a><a href="#pitfalls">10 · Practical considerations</a><a href="#recap">11 · Complete picture</a></nav>
+<div class="sidebar-foot">Follow a single thread from <strong>p(x)</strong> to a trainable generative model.<br/><br/>All illustrations run locally. No network connection required.</div>
+</aside>
+<main class="main" id="top">
+<header class="hero">
+<div class="topline"><span class="eyebrow">A visual, story-driven tutorial</span><button aria-label="Print or save the tutorial as PDF" class="print-btn" onclick="window.print()">Print / save PDF</button></div>
+<h1>Variational Autoencoders,<br/>from First Principles</h1>
+<p class="lead">A story-driven introduction to learning <strong>p(x)</strong>: from the first generative modeling idea to latent variables, posterior inference, the ELBO, and a trainable VAE.</p>
+<div class="hero-meta"><span class="pill">About 30–40 minutes</span><span class="pill">Intuition + derivations + code</span><span class="pill">Interactive visualizations</span><span class="pill">Works offline</span></div>
+<div class="card" style="margin-top:33px"><div class="card-title">The route we will follow</div><div class="flow"><div class="flow-node"><b>Learn p(x)</b><span>the modeling goal</span></div><div class="arrow">→</div><div class="flow-node prior"><b>Introduce z</b><span>a generative story</span></div><div class="arrow">→</div><div class="flow-node enc"><b>Posterior</b><span>explaining real x</span></div><div class="arrow">→</div><div class="flow-node"><b>ELBO + KL</b><span>learn the model</span></div><div class="arrow">→</div><div class="flow-node noise"><b>Reparameterize</b><span>get gradients</span></div></div></div>
+</header>
+<section class="lesson anchor" id="big-picture">
+<span class="section-no">01 · Where everything begins</span>
+<h2>Learning the Data Distribution</h2>
+<p>Suppose we collect thousands of handwritten digits. We can look at any image in the collection, but our ambition is bigger: <strong>we want a model that can produce entirely new handwritten digits that look as though they came from the same source.</strong> This is what generative modeling is about.</p>
+<p>Imagine there were an unknown probability distribution <span class="math-inline">p<sub>data</sub>(x)</span> describing how real handwritten digits occur. Here, <span class="math-inline">x</span> is an image—perhaps 784 pixel values for a 28 × 28 image. We do not know the formula for that distribution; we only have samples from it: our training images.</p>
+<div class="card">
+<div class="card-title">Our goal, before talking about autoencoders</div>
+<div class="flow"><div class="flow-node"><b>Real images</b><span>samples from unknown p<sub>data</sub>(x)</span></div><div class="arrow">→</div><div class="flow-node enc"><b>Learn p<sub>θ</sub>(x)</b><span>a distribution that fits them</span></div><div class="arrow">→</div><div class="flow-node dec"><b>Generate new x</b><span>sample from the learned distribution</span></div></div>
+</div>
+<p>We introduce a family of distributions <span class="math-inline">p<sub>θ</sub>(x)</span>, controlled by learnable parameters <span class="math-inline">θ</span>. Good parameters make observed images likely while assigning little probability to implausible ones. A natural way to train such a model is <strong>maximum likelihood</strong>:</p>
+<div class="formula">max<sub>θ</sub> ∑<sub>i=1</sub><sup>N</sup> log p<sub>θ</sub>(x<sub>i</sub>)<small>We want the model to assign high probability density (or probability mass) to examples in our dataset.</small></div>
+<p>This idea is straightforward. The harder question is what kind of distribution <span class="math-inline">p<sub>θ</sub>(x)</span> we should build. A handwritten image has many pixel values, and those values are strongly related: a dark pixel might be part of a continuous stroke; the width, angle, and identity of the digit influence many pixels together. We would like a model that captures these dependencies and still lets us generate images easily.</p>
+<p>There are several ways to do this. Autoregressive models, normalizing flows, diffusion models, and latent-variable models make different choices. <strong>A VAE is one particular choice—not a mathematical requirement of generative modeling.</strong> Its central idea is to describe an image through hidden variables that help explain how it was formed.</p>
+</section>
+<section class="lesson anchor" id="latent-model">
+<span class="section-no">02 · Choosing how to represent p(x)</span>
+<h2>The Latent-Variable Generative Model</h2>
+<p>Think about how you might describe a handwritten 7 without listing all 784 pixels. You might say that it is tilted to the right, has a thick top stroke, and was written in a particular style. These are not pixels; they are <em>factors that influence</em> pixels. A latent-variable model gives this intuition a probabilistic form.</p>
+<p>We introduce an unobserved random vector <span class="math-inline">z</span>. Instead of specifying <span class="math-inline">p<sub>θ</sub>(x)</span> directly, we first describe how to sample <span class="math-inline">z</span>, then how to generate an image conditioned on it. The two parts are:</p>
+<div class="two"><div class="tile purple"><h4>The prior, p(z)</h4><p>Our starting distribution over latent variables. A standard choice is <span class="math-inline">𝒩(0, I)</span>, because it is simple to sample from.</p></div><div class="tile orange"><h4>The decoder, p<sub>θ</sub>(x | z)</h4><p>A neural network describes a probability distribution over images for each latent code <span class="math-inline">z</span>.</p></div></div>
+<div class="card"><div class="diagram-label">The direction in which a VAE imagines data being generated</div>
+<div class="flow"><div class="flow-node prior"><b>Prior p(z)</b><span>choose a latent code</span></div><div class="arrow">→</div><div class="flow-node"><b>z</b><span>hidden factors</span></div><div class="arrow">→</div><div class="flow-node dec"><b>Decoder p<sub>θ</sub>(x | z)</b><span>distribution over images</span></div><div class="arrow">→</div><div class="flow-node"><b>New image x</b><span>draw an observation</span></div></div>
+<p class="subtle" style="margin:13px 0 0">Color convention throughout: purple = prior; orange = decoder; blue = encoder (introduced later).</p></div>
+<p>For example, one latent code might cause the decoder to assign high probability to images resembling a slanted 7, while another might favor images resembling a rounded 3. We are not promising that each coordinate of <span class="math-inline">z</span> will correspond to a human-readable trait; that is just a helpful way to imagine the model.</p>
+<p>The full probabilistic description is the <strong>joint distribution</strong> of the image and its hidden causes:</p>
+<div class="formula">p<sub>θ</sub>(x, z) = p(z) p<sub>θ</sub>(x | z)<small>“Joint” means we assign probability to an image and a latent code together.</small></div>
+<p>Notice the distinction: the decoder specifies <span class="math-inline">p<sub>θ</sub>(x | z)</span>, not just one deterministic reconstructed image. A neural network might output the parameters of a Bernoulli or Gaussian distribution, from which an image can be sampled. This probabilistic interpretation is what allows us to talk about likelihood.</p>
+<p>So far we have a perfectly reasonable way to <em>generate</em> new images: draw <span class="math-inline">z ∼ p(z)</span> and then <span class="math-inline">x ∼ p<sub>θ</sub>(x | z)</span>. Now we need to make the model fit real images. That brings us back to the likelihood objective from the opening.</p>
+</section>
+<section class="lesson anchor" id="likelihood">
+<span class="section-no">03 · Learning the model from observed images</span>
+<h2>Marginal Likelihood</h2>
+<p>Imagine showing the model one real image: a slightly slanted handwritten 7. How much probability should the model assign to this exact observation?</p>
+<p>If we knew which latent code generated the 7, we could evaluate <span class="math-inline">p<sub>θ</sub>(x | z)</span>. But our dataset contains only images, not the corresponding hidden codes. And many different codes might plausibly lead to a similar 7. Therefore, the model must add together the contributions from <em>all</em> possible hidden explanations.</p>
+<div class="formula">p<sub>θ</sub>(x) = ∫ p<sub>θ</sub>(x | z) p(z) dz<small>This is called marginalization: we “integrate out” the unknown latent variable z.</small></div>
+<p>The result is precisely the <span class="math-inline">p<sub>θ</sub>(x)</span> we wanted to learn in the first place. So the latent-variable construction did not change our goal; it gave us a structured way to represent our target distribution. However, it also created a computational challenge: a neural decoder is nonlinear, the latent vector may have many dimensions, and the integral usually has no convenient closed form.</p>
+<p>One possible approximation is to draw many latent codes from the prior and average the decoder's likelihood for the observed image:</p>
+<div class="formula">p<sub>θ</sub>(x) ≈ <span class="frac"><span class="top">1</span><span class="bottom">K</span></span> ∑<sub>k=1</sub><sup>K</sup> p<sub>θ</sub>(x | z<sub>k</sub>),   z<sub>k</sub> ∼ p(z)</div>
+<p>Why might this be inefficient? Because <strong>generating a realistic digit is not the same as explaining the specific digit in front of us.</strong> A sample that helps generate a beautiful 3 might tell us almost nothing about our particular slanted 7.</p>
+<div aria-label="Handwritten digit example illustrating inefficiency of prior sampling" class="card">
+<div class="card-title">Following one handwritten 7</div>
+<p>We hold the target image fixed. For each randomly drawn <span class="math-inline">z</span>, imagine inspecting the sort of image favored by <span class="math-inline">p<sub>θ</sub>(x | z)</span>:</p>
+<div class="flow"><div class="flow-node enc"><span>Observed image</span><b style="font-size:2rem">7</b><span>our slanted 7</span></div><div class="arrow">←</div><div class="flow-node prior"><span>prior sample</span><b style="font-size:2rem">0</b><span>poor explanation</span></div><div class="flow-node prior"><span>prior sample</span><b style="font-size:2rem">3</b><span>poor explanation</span></div><div class="flow-node prior"><span>prior sample</span><b style="font-size:2rem">8</b><span>poor explanation</span></div><div class="flow-node enc"><span>lucky sample</span><b style="font-size:2rem">7</b><span>good explanation</span></div></div>
+<p>All four possible decoder outputs could be valid digits. Yet only latent codes favoring something very similar to the observed <em>specific</em> 7 give a substantial <span class="math-inline">p<sub>θ</sub>(x | z)</span>. In other words, realistic-looking outputs are not automatically useful for estimating the likelihood of this one image.</p>
+<div class="note" style="margin-bottom:0"><strong>A small thought experiment.</strong> Suppose, just for illustration, that only one out of every 1,000 prior draws strongly explains this 7. After 100 random draws, the chance of finding <em>no</em> such code is about (999/1000)<sup>100</sup> ≈ 90%. Some runs may miss the important region entirely; a rare lucky draw can change the estimate a lot. The one-in-1,000 figure is only a toy assumption.</div></div>
+<p>Prior-sampling Monte Carlo is mathematically valid, but can have high variance in this setting, and taking the log of a finite-sample likelihood estimate introduces bias. Exact maximum likelihood is not impossible in principle; it is simply inconvenient for this kind of latent neural model.</p>
+<p>The digit example suggests something useful: if we already know that the image is a 7, why sample codes that explain 0s and 3s? We ought to have a way of <strong>reasoning backward from the image to the latent codes that could have generated it.</strong> That backward reasoning is called posterior inference.</p>
+</section>
+<section class="lesson anchor" id="inference">
+<span class="section-no">04 · Reasoning backward from an observation</span>
+<h2>Posterior Inference and the Encoder</h2>
+<p>The decoder tells us how an image might arise from a latent code: <span class="math-inline">z → x</span>. For a real training image, we would also like to reason in the other direction: <span class="math-inline">x → plausible z</span>.</p>
+<p>For our slanted 7, this means asking: <em>among all possible latent codes, which ones are credible explanations of this particular drawing?</em> Probability theory gives a precise answer—the <strong>posterior distribution</strong>:</p>
+<div class="formula">p<sub>θ</sub>(z | x) = <span class="frac"><span class="top">p<sub>θ</sub>(x | z) p(z)</span><span class="bottom">p<sub>θ</sub>(x)</span></span></div>
+<p>The numerator favors codes that are plausible under the prior and explain the image well. But the denominator is the same difficult marginal likelihood we just encountered. Computing the true posterior exactly is therefore generally intractable too.</p>
+<p>We can instead learn a manageable distribution <span class="math-inline">q<sub>ϕ</sub>(z | x)</span> that approximates the true posterior. This is where the <strong>encoder</strong> enters the story. It is a neural network that reads an image and predicts the parameters of a distribution over its latent explanations.</p>
+<div class="card"><div class="diagram-label">Two directions, two different roles</div>
+<div class="flow"><div class="flow-node"><b>Observed x</b><span>a known 7</span></div><div class="arrow">→</div><div class="flow-node enc"><b>Encoder q<sub>ϕ</sub>(z | x)</b><span>infer plausible codes</span></div><div class="arrow">→</div><div class="flow-node"><b>z</b><span>latent explanation</span></div></div>
+<div class="flow" style="margin-top:13px"><div class="flow-node prior"><b>Prior p(z)</b><span>no observed image</span></div><div class="arrow">→</div><div class="flow-node"><b>z</b><span>random code</span></div><div class="arrow">→</div><div class="flow-node dec"><b>Decoder p<sub>θ</sub>(x | z)</b><span>generate new data</span></div></div></div>
+<p>In a standard VAE, the encoder produces a mean and a variance for each latent dimension:</p>
+<div class="formula">q<sub>ϕ</sub>(z | x) = 𝒩(μ<sub>ϕ</sub>(x), diag(σ<sub>ϕ</sub>²(x)))</div>
+<p>Why a distribution rather than one point? Several latent codes may explain the same image, and the model should represent that uncertainty. Gaussian distributions are convenient because we can sample from them and evaluate their densities efficiently.</p>
+<p>There is another practical benefit. Instead of optimizing a separate posterior for every training image from scratch, one encoder network learns a reusable map from any <span class="math-inline">x</span> to its distribution parameters. This is called <em>amortized inference</em>: the inference work is shared across examples.</p>
+<div class="note"><strong>Keep the notation straight:</strong> <span class="math-inline">p(z)</span> is the <em>prior</em> used to start generation; <span class="math-inline">p<sub>θ</sub>(z | x)</span> is the <em>true posterior</em> implied by the generative model; <span class="math-inline">q<sub>ϕ</sub>(z | x)</span> is the <em>approximate posterior</em> produced by our encoder. They are not interchangeable.</div>
+<p>We now have both a decoder that defines a generative model and an encoder that proposes plausible latent codes for real images. The remaining question is how to learn their parameters together without ever computing the difficult exact likelihood. This is the role of the ELBO.</p>
+</section>
+<section class="lesson anchor" id="elbo">
+<span class="section-no">05 · Turning inference into a training objective</span>
+<h2>Evidence Lower Bound (ELBO)</h2>
+<p>The original learning goal has not changed: we still want to maximize <span class="math-inline">log p<sub>θ</sub>(x)</span> for the real images. What has changed is that we now have an encoder distribution <span class="math-inline">q<sub>ϕ</sub>(z | x)</span> that concentrates on relevant explanations instead of sampling blindly from the prior.</p>
+<p>We can use this distribution to construct a quantity that is easier to estimate. Multiply and divide the integrand by <span class="math-inline">q<sub>ϕ</sub>(z | x)</span>, rewrite the integral as an expectation, and apply Jensen's inequality. The resulting expression is the <strong>Evidence Lower Bound</strong>, or ELBO:</p>
+<div class="card"><div class="card-title">Derivation, with only one inequality</div>
+<div class="formula" style="text-align:left;font-size:1.03rem;line-height:2.05">log p<sub>θ</sub>(x)<br/>= log E<sub>q<sub>ϕ</sub>(z|x)</sub> [ p<sub>θ</sub>(x,z) / q<sub>ϕ</sub>(z|x) ]<br/>≥ E<sub>q<sub>ϕ</sub>(z|x)</sub> [ log p<sub>θ</sub>(x,z) − log q<sub>ϕ</sub>(z|x) ]<br/>= <strong>ELBO(x; θ, ϕ)</strong></div>
+<p class="subtle" style="margin-bottom:0">The inequality uses log E[Y] ≥ E[log Y]. With standard Gaussian posteriors, the density-ratio assumptions are satisfied.</p></div>
+<p>Now substitute the joint-model factorization, <span class="math-inline">p<sub>θ</sub>(x,z) = p(z)p<sub>θ</sub>(x|z)</span>. The ELBO becomes two recognizable terms:</p>
+<div class="formula green">ELBO(x; θ,ϕ) = E<sub>q<sub>ϕ</sub>(z|x)</sub>[log p<sub>θ</sub>(x | z)] − KL(q<sub>ϕ</sub>(z | x) ∥ p(z))</div>
+<div class="two"><div class="tile orange"><h4>Reconstruction likelihood</h4><p>The decoder should assign high likelihood to the observed 7 when given latent codes proposed by the encoder. This keeps the code informative about the image.</p></div><div class="tile purple"><h4>KL divergence</h4><p>The approximate posterior should not drift too far from the prior that defines our generative model. We'll see why this matters in the next section.</p></div></div>
+<p>This is a pleasant result: instead of computing the intractable marginal likelihood, we estimate a reconstruction expectation using codes suggested by the encoder and compute a KL term. For a Gaussian encoder and Gaussian prior, the KL even has a closed-form expression.</p>
+<h3>What makes it a lower bound?</h3>
+<p>The gap between the ELBO and the exact log-likelihood has an especially helpful interpretation:</p>
+<div class="formula purple">log p<sub>θ</sub>(x) = ELBO(x; θ,ϕ) + KL(q<sub>ϕ</sub>(z | x) ∥ p<sub>θ</sub>(z | x))</div>
+<p>Since KL divergence is nonnegative, the ELBO cannot exceed the log-likelihood. The closer the encoder's approximation is to the <em>true posterior</em>, the tighter the bound becomes. This is an important distinction: the ELBO is not demanding that the encoder posterior equal the prior. The ideal inference distribution is the true posterior, which usually differs from the prior.</p>
+<p>Maximizing the ELBO jointly improves the decoder's fit to data <em>and</em> teaches the encoder to approximate the decoder's posterior. With a restricted encoder family, it is not generally equivalent to exact maximum-likelihood optimization.</p>
+<details><summary>Optional mathematical detail: where the gap identity comes from</summary><p>Starting from Bayes' rule, <span class="math-inline">log p<sub>θ</sub>(z | x) = log p<sub>θ</sub>(x,z) − log p<sub>θ</sub>(x)</span>. Substitute this into <span class="math-inline">KL(q<sub>ϕ</sub>(z|x) ∥ p<sub>θ</sub>(z|x))</span>, expand the definition of KL, and rearrange. You obtain <span class="math-inline">log p<sub>θ</sub>(x) − E<sub>q</sub>[log p<sub>θ</sub>(x,z) − log q(z|x)]</span>, which is exactly log-likelihood minus ELBO.</p></details>
+<p>At this point, the reconstruction term is intuitive. The KL term may feel less so: if the encoder finds latent values that produce the right image, why not let it use whatever values it wants? To answer that, we need to look again at how the model generates a new image after training.</p>
+</section>
+<section class="lesson anchor" id="kl">
+<span class="section-no">06 · Connecting learning to generation</span>
+<h2>KL Divergence and the Prior</h2>
+<p>While learning, we know the original image. For the handwritten 7, the encoder can choose a distribution concentrated on latent codes that are useful for reconstructing that 7. But imagine asking the trained VAE to create a new digit without supplying any image. There is no <span class="math-inline">x</span> to pass into the encoder.</p>
+<p>What we <em>do</em> have is the prior <span class="math-inline">p(z)</span>, which we deliberately chose to be easy to sample. So generation proceeds by sampling <span class="math-inline">z ∼ p(z)</span> and passing that code to the decoder. This creates a necessary connection between the places where the encoder puts its codes during training and the places where the prior produces codes during generation.</p>
+<div class="card"><div class="diagram-label">The same decoder, two ways to obtain z</div>
+<div class="flow"><div class="flow-node"><b>Real x</b><span>we know the image</span></div><div class="arrow">→</div><div class="flow-node enc"><b>q<sub>ϕ</sub>(z | x)</b><span>encoder</span></div><div class="arrow">→</div><div class="flow-node"><b>z</b></div><div class="arrow">→</div><div class="flow-node dec"><b>Decoder</b><span>reconstruct x</span></div></div>
+<div class="flow" style="margin-top:14px"><div class="flow-node prior"><b>p(z)</b><span>no input image</span></div><div class="arrow">→</div><div class="flow-node"><b>z</b></div><div class="arrow">→</div><div class="flow-node dec"><b>Same decoder</b><span>new generated x</span></div></div></div>
+<p>Suppose we optimized only reconstruction. The encoder could put each image in a small, arbitrary part of latent space and the decoder could memorize how to use those codes. Reconstruction might look excellent. Yet a random code from the standard normal prior could land in a region where the decoder was rarely trained—and generation could fail.</p>
+<h3>Latent-space alignment</h3>
+<p>The visualization below illustrates this mismatch. These are conceptual two-dimensional latent spaces, not the output of an actual trained network. Switch between the two settings and look at how the regions used by the encoder relate to the prior.</p>
+<div class="card" id="latent-demo"><div class="card-title">Conceptual latent-space illustration (2D)</div><div class="switches"><button aria-pressed="true" class="latent-mode" data-mode="free" type="button">No KL penalty</button><button aria-pressed="false" class="latent-mode" data-mode="regularized" type="button">With KL penalty</button></div><svg aria-label="Two-dimensional illustrative latent distributions and samples from the prior" class="plot" id="latent-svg" role="img" viewbox="0 0 600 302"></svg><div class="legend"><span>Encoded group A</span><span class="orange">Encoded group B</span><span class="violet">Typical prior region</span><span class="gold">Samples from prior</span></div><p aria-live="polite" id="latent-description" style="font-size:.92rem;margin:12px 0 0"></p><p class="subtle" style="margin:10px 0 0">A schematic, not a trained VAE or a claim that all VAEs exhibit these exact clusters. The KL penalty encourages compatibility; it does not guarantee a perfectly matched aggregated distribution.</p></div>
+<p>The KL term discourages encoder distributions from occupying arbitrary, distant regions. It creates pressure for codes used in training to be compatible with the prior we will sample during generation. It is also not an invented aesthetic penalty: it emerges directly from the ELBO of the joint generative model we chose.</p>
+<h3>How close is close enough?</h3>
+<p>Here is the subtle point. <strong>We do not want every <span class="math-inline">q<sub>ϕ</sub>(z | x)</span> to equal <span class="math-inline">p(z)</span>.</strong> If the encoder returned the same distribution for every image, knowing <span class="math-inline">z</span> would tell us nothing about whether the original digit was 7, 3, or 0. The decoder would lose information needed for reconstruction.</p>
+<p>The two ELBO terms therefore balance each other: reconstruction makes the latent code informative about the image, while the KL term discourages an encoding strategy that is incompatible with unconditional generation. The <em>true posterior</em> <span class="math-inline">p<sub>θ</sub>(z | x)</span> remains the encoder's inference target, not the prior itself.</p>
+<div class="note"><strong>Could we learn where encoded samples live and sample from there?</strong> Yes. Some models learn a richer prior or fit a distribution to encoded codes. Standard VAEs simply choose a convenient prior in advance and train the encoder and decoder to work well with it. The standard prior is a design choice, not a law of generative modeling.</div>
+<details><summary>Advanced note: why a strong KL penalty can remove useful information</summary><p>Let <span class="math-inline">q<sub>ϕ</sub>(z) = E<sub>p<sub>data</sub>(x)</sub>[q<sub>ϕ</sub>(z | x)]</span> be the <em>aggregated posterior</em>. Then the dataset-average KL decomposes as</p><div class="formula" style="font-size:1rem">E<sub>x</sub> KL(q<sub>ϕ</sub>(z | x) ∥ p(z)) = I<sub>q</sub>(X;Z) + KL(q<sub>ϕ</sub>(z) ∥ p(z))</div><p>Thus it penalizes not just mismatch of the overall encoded distribution to the prior, but also the information stored about individual inputs. If the decoder becomes powerful enough to explain data without relying on <span class="math-inline">z</span>, excessive pressure can lead to <em>posterior collapse</em>.</p></details>
+<p>We have now derived a trainable objective and understood why its terms are there. One implementation issue remains. Reconstruction depends on a random code sampled from a distribution predicted by the encoder. How do gradients reach the encoder through that random draw?</p>
+</section>
+<section class="lesson anchor" id="reparam">
+<span class="section-no">07 · Making stochastic training differentiable</span>
+<h2>The Reparameterization Trick</h2>
+<p>For each observed image, the encoder outputs a Gaussian distribution over latent codes. To estimate the reconstruction term in the ELBO, we sample a code <span class="math-inline">z ∼ q<sub>ϕ</sub>(z | x)</span>, decode it, and see how well the decoder explains the original image.</p>
+<p>The decoder is easy to train: the sampled code is its input, and gradients can pass through the network. But the <em>encoder</em> also needs to learn. If we treat sampling as an opaque operation—“give me a random sample from this Gaussian”—ordinary backpropagation has no explicit differentiable path from the sample to the Gaussian's mean and standard deviation.</p>
+<div class="card"><div class="diagram-label">The computation we need to differentiate</div><div class="flow"><div class="flow-node enc"><b>Encoder</b><span>μ<sub>ϕ</sub>(x), σ<sub>ϕ</sub>(x)</span></div><div class="arrow">→</div><div class="flow-node noise"><b>Sample z</b><span>random operation</span></div><div class="arrow">→</div><div class="flow-node dec"><b>Decoder</b></div><div class="arrow">→</div><div class="flow-node"><b>Loss</b></div></div><p class="subtle" style="margin:12px 0 0">A gradient estimator does exist even for this representation—for example, a score-function estimator—but it can have high variance. We want an efficient pathwise gradient.</p></div>
+<p>The trick is to express the <em>same random sample</em> differently. Instead of asking the Gaussian sampler to depend directly on the encoder's parameters, we first draw noise from a fixed distribution, then apply a simple differentiable transformation:</p>
+<div class="formula green">ε ∼ 𝒩(0,I)<br/>z = μ<sub>ϕ</sub>(x) + σ<sub>ϕ</sub>(x) ⊙ ε<small>“⊙” means elementwise multiplication; ε is independent of encoder parameters.</small></div>
+<p>This works because scaling a standard Gaussian by <span class="math-inline">σ</span> and shifting it by <span class="math-inline">μ</span> gives exactly the Gaussian we wanted. We have not removed randomness or changed the distribution of <span class="math-inline">z</span>. We have merely moved randomness into <span class="math-inline">ε</span>, whose distribution stays fixed as the encoder is updated.</p>
+<div class="card"><div class="diagram-label">Now the path through μ and σ is explicit</div><div class="flow"><div class="flow-node enc"><b>Encoder</b><span>μ, σ</span></div><div class="arrow">→</div><div class="flow-node noise"><b>μ + σ ⊙ ε</b><span>ε drawn separately</span></div><div class="arrow">→</div><div class="flow-node"><b>z</b></div><div class="arrow">→</div><div class="flow-node dec"><b>Decoder → Loss</b></div></div></div>
+<h3>Try changing the distribution yourself</h3>
+<p>Move the mean or standard deviation in the interactive plot. The underlying noise samples remain fixed. Their transformed locations move because <span class="math-inline">z = μ + σε</span> is an ordinary mathematical function of <span class="math-inline">μ</span> and <span class="math-inline">σ</span>.</p>
+<div class="card" id="reparam-demo"><div class="sliders"><div><div class="sliderline"><label for="mu-slider">Mean μ</label><strong id="mu-value">0.0</strong></div><input id="mu-slider" max="2.5" min="-2.5" step="0.1" type="range" value="0"/></div><div><div class="sliderline"><label for="sigma-slider">Standard deviation σ</label><strong id="sigma-value">1.0</strong></div><input id="sigma-slider" max="2.0" min="0.4" step="0.1" type="range" value="1"/></div></div><svg aria-label="Gaussian distribution updated interactively by mean and standard deviation" class="plot" id="reparam-svg" role="img" viewbox="0 0 600 245"></svg><div class="legend"><span>Gaussian density</span><span class="gold">Fixed ε values transformed into z</span></div><div class="formula" id="sample-example" style="font-size:1.1rem;margin-bottom:8px">For ε = 1.2: z = 0.0 + 1.0 × 1.2 = 1.20</div><p class="subtle" style="margin:0">The ε values are held constant as you move the sliders. The distribution moves because the deterministic transformation changes—not because we resampled noise.</p></div>
+<h3>Why the gradient now works</h3>
+<p>With one-dimensional <span class="math-inline">z = μ + σε</span>, hold the sampled <span class="math-inline">ε</span> fixed while differentiating. Then:</p>
+<div class="formula">∂z/∂μ = 1     ∂z/∂σ = ε</div>
+<p>By the chain rule, a reconstruction loss <span class="math-inline">L(z)</span> supplies a gradient to each encoder output:</p>
+<div class="formula">∂L/∂μ = ∂L/∂z     ∂L/∂σ = (∂L/∂z) · ε</div>
+<p>More generally, under the usual differentiability and regularity assumptions, we can estimate the reconstruction gradient by sampling independent <span class="math-inline">ε</span> values and differentiating through the deterministic transform:</p>
+<div class="formula" style="font-size:1rem">∇<sub>ϕ</sub> E<sub>q<sub>ϕ</sub>(z|x)</sub>[f<sub>θ</sub>(z)]<br/>= E<sub>ε∼𝒩(0,I)</sub>[∇<sub>ϕ</sub>f<sub>θ</sub>(μ<sub>ϕ</sub>(x) + σ<sub>ϕ</sub>(x)⊙ε)]</div>
+<p>A VAE often uses just one sampled <span class="math-inline">ε</span> per image per gradient step. That is enough to give an unbiased pathwise estimate of the reconstruction expectation's gradient under the standard assumptions.</p>
+<div class="note"><strong>What the trick does—and does not—do.</strong> It makes gradient estimation through continuous sampling convenient. It does not compute the previously intractable marginal likelihood, make the ELBO exact, or remove randomness from the model.</div>
+<p>We now have everything: a model to generate data, an encoder to infer latent explanations, an objective for learning, and a way to backpropagate through samples. We can finally assemble the full VAE training loop.</p>
+</section>
+<section class="lesson anchor" id="full-model">
+<span class="section-no">08 · Joining the ingredients</span>
+<h2>VAE Training and Generation</h2>
+<p>Follow the same slanted 7 through one training step. The encoder proposes codes that might explain it, the decoder tries to make those codes predict the image, and the KL term keeps the code distribution compatible with the prior. Reparameterization ensures that both networks can learn from the same loss.</p>
+<ol class="steps"><li><strong>Observe x.</strong> Take a real training image.</li><li><strong>Infer a distribution.</strong> The encoder computes <span class="math-inline">μ<sub>ϕ</sub>(x)</span> and <span class="math-inline">log σ<sub>ϕ</sub>²(x)</span>.</li><li><strong>Draw noise and transform it.</strong> Sample <span class="math-inline">ε ∼ 𝒩(0,I)</span> and form <span class="math-inline">z = μ + σ⊙ε</span>.</li><li><strong>Evaluate the observed image.</strong> The decoder uses <span class="math-inline">z</span> to output the parameters of <span class="math-inline">p<sub>θ</sub>(x | z)</span>, then we evaluate the negative log-likelihood of the original <span class="math-inline">x</span>.</li><li><strong>Evaluate the prior KL.</strong> Compare <span class="math-inline">q<sub>ϕ</sub>(z | x)</span> with <span class="math-inline">p(z)</span>.</li><li><strong>Update both networks.</strong> Minimize the negative ELBO with backpropagation.</li></ol>
+<div class="formula green">Loss = − E<sub>q<sub>ϕ</sub>(z|x)</sub>[log p<sub>θ</sub>(x | z)] + KL(q<sub>ϕ</sub>(z | x) ∥ p(z))<small>Training minimizes negative ELBO. Generation does not need the encoder.</small></div>
+<h3>The convenient Gaussian KL</h3>
+<p>For a diagonal Gaussian encoder and standard normal prior, the KL term can be evaluated exactly:</p>
+<div class="formula">KL(q ∥ p) = <span class="frac"><span class="top">1</span><span class="bottom">2</span></span>∑<sub>j=1</sub><sup>d</sup>(μ<sub>j</sub>² + σ<sub>j</sub>² − log σ<sub>j</sub>² − 1)</div>
+<p>The reconstruction term still depends on the decoder's probabilistic choice. For approximately binary images, a Bernoulli decoder yields binary cross-entropy. For continuous-valued data, a Gaussian decoder with fixed variance yields a scaled squared-error term (plus a constant). The reconstruction <em>loss</em> is therefore a negative log-likelihood, not just an arbitrary measure of similarity.</p>
+<div class="table-scroll"><table><thead><tr><th>Likelihood model for x | z</th><th>Decoder output</th><th>Reconstruction negative log-likelihood</th></tr></thead><tbody><tr><td>Bernoulli</td><td>Pixel logits or probabilities</td><td>Binary cross-entropy</td></tr><tr><td>Gaussian, fixed variance</td><td>Predicted mean</td><td>Scaled squared error + constant</td></tr><tr><td>Categorical</td><td>Category logits</td><td>Cross-entropy</td></tr></tbody></table></div>
+<h3>After training: generate without an input image</h3>
+<p>When we want a completely new digit, the process is much simpler. We sample <span class="math-inline">z ∼ p(z)</span> and then <span class="math-inline">x ∼ p<sub>θ</sub>(x | z)</span>. The encoder is absent because we are not inferring anything about an observed image. The decoder learned to work with the prior during training, which is exactly why we cared about the KL term earlier.</p>
+<div class="two"><div class="tile blue"><h4>During training</h4><p><strong>Observed x → encoder → reparameterized z → decoder → loss</strong>, plus the KL term. Update both networks.</p></div><div class="tile orange"><h4>During generation</h4><p><strong>Prior → random z → decoder → new x.</strong> The learned decoder and the prior are enough.</p></div></div>
+</section>
+<section class="lesson anchor" id="implementation">
+<span class="section-no">09 · Turning equations into code</span>
+<h2>A PyTorch Walkthrough</h2>
+<p>It helps to see that each concept corresponds to a small, ordinary piece of code. The example below implements a minimal VAE for 28 × 28 MNIST images. Its encoder predicts Gaussian parameters, its decoder produces Bernoulli logits, and its loss is exactly the negative ELBO described above.</p>
+<div class="codebox"><div class="codehead"><span>PyTorch · complete training + generation example</span><span>Python 3</span></div><pre><code>import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+
+# 1) A minimal encoder and decoder
+class VAE(nn.Module):
+    def __init__(self, latent_dim=16):
+        super().__init__()
+        self.encoder = nn.Sequential(
+            nn.Linear(784, 400), nn.ReLU()
+        )
+        self.to_mu = nn.Linear(400, latent_dim)
+        self.to_logvar = nn.Linear(400, latent_dim)
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 400), nn.ReLU(),
+            nn.Linear(400, 784)  # Bernoulli logits
+        )
+
+    def forward(self, x):
+        x = x.view(-1, 784)
+        h = self.encoder(x)
+        mu = self.to_mu(h)             # q_phi's mean
+        logvar = self.to_logvar(h)     # log(sigma^2)
+
+        # 2) Reparameterization trick
+        std = torch.exp(0.5 * logvar)
+        eps = torch.randn_like(std)    # eps ~ N(0, I)
+        z = mu + std * eps             # z ~ q_phi(z | x)
+
+        # 3) Decode z into Bernoulli logits
+        logits = self.decoder(z)
+        return logits, mu, logvar
+
+    @torch.no_grad()
+    def sample(self, n, device):
+        # Generation needs NO encoder and NO input image.
+        z = torch.randn(n, self.to_mu.out_features,
+                        device=device)  # z ~ p(z)
+        probs = torch.sigmoid(self.decoder(z))
+        return probs.view(n, 1, 28, 28)
+
+
+def loss_fn(logits, x, mu, logvar):
+    x = x.view(-1, 784)
+    # Negative log p_theta(x | z), summed over 784 pixels
+    recon = F.binary_cross_entropy_with_logits(
+        logits, x, reduction="none"
+    ).sum(dim=1).mean()
+
+    # KL(q_phi(z | x) || N(0, I)), summed over latent dims
+    kl = -0.5 * (
+        1 + logvar - mu.pow(2) - logvar.exp()
+    ).sum(dim=1).mean()
+
+    return recon + kl, recon, kl
+
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = VAE(latent_dim=16).to(device)
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+
+train_data = datasets.MNIST(
+    root="./data", train=True, download=True,
+    transform=transforms.ToTensor()
+)
+loader = DataLoader(train_data, batch_size=128, shuffle=True)
+
+for epoch in range(10):
+    total = 0.0
+    for x, _ in loader:
+        x = x.to(device)
+        logits, mu, logvar = model(x)
+        loss, recon, kl = loss_fn(logits, x, mu, logvar)
+
+        optimizer.zero_grad()
+        loss.backward()  # flows through z = mu + std * eps
+        optimizer.step()
+        total += loss.item() * x.size(0)
+
+    print(f"Epoch {epoch+1}: loss={total / len(train_data):.2f}")
+
+# 4) Generate images after training
+samples = model.sample(n=16, device=device)
+# 'samples' contains probabilities of shape [16, 1, 28, 28].
+# For binary samples, optionally draw Bernoulli(samples).
+</code></pre></div>
+<p class="subtle">The tutorial HTML works offline. Running this Python example requires PyTorch and torchvision; the first MNIST download needs an internet connection. This is an educational baseline rather than a state-of-the-art image generator.</p>
+<h3>Reading the code through the probabilistic model</h3>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th>Meaning in the story</th></tr></thead><tbody><tr><td><code>to_mu</code>, <code>to_logvar</code></td><td>Encoder specifies <span class="math-inline">q<sub>ϕ</sub>(z | x)</span>.</td></tr><tr><td><code>torch.randn_like(std)</code></td><td>Draw parameter-free noise <span class="math-inline">ε ∼ 𝒩(0,I)</span>.</td></tr><tr><td><code>mu + std * eps</code></td><td>Reparameterize and sample <span class="math-inline">z</span>.</td></tr><tr><td><code>binary_cross_entropy_with_logits</code></td><td>Evaluate <span class="math-inline">−log p<sub>θ</sub>(x | z)</span> for Bernoulli pixels.</td></tr><tr><td><code>kl</code></td><td>Compute <span class="math-inline">KL(q<sub>ϕ</sub>(z | x) ∥ p(z))</span>.</td></tr><tr><td><code>loss.backward()</code></td><td>Differentiate through the decoder and reparameterized sampling to update both networks.</td></tr><tr><td><code>model.sample(...)</code></td><td>Generate a new image from the prior without giving the model an observed image.</td></tr></tbody></table></div>
+</section>
+<section class="lesson anchor" id="pitfalls">
+<span class="section-no">10 · Learning what the model can and cannot promise</span>
+<h2>Practical Considerations</h2>
+<p>The story above explains the standard VAE, but its design choices come with tradeoffs. Understanding them helps when a trained model reconstructs images well but generates poorly—or when changing the KL weight seems to have unexpected effects.</p>
+<h3>Reconstruction and generation are related, not identical</h3>
+<p>An encoder can help reconstruct a known image by choosing a fitting latent region. Generating a new image starts from the prior, with no such hint. The KL term encourages these two modes to cooperate, but even a trained VAE is not guaranteed to generate perfect samples.</p>
+<h3>Posterior collapse</h3>
+<p>If the encoder outputs almost the prior for every image, then latent codes carry little input-specific information. The decoder may largely ignore <span class="math-inline">z</span>, especially when it is powerful enough to model data without it. The KL can be tiny while the latent representation becomes uninformative. Techniques such as KL warm-up can help in some settings.</p>
+<h3>Blurry images and decoder assumptions</h3>
+<p>With a simple pixel-factorized Gaussian decoder and a squared-error-like training objective, the predicted mean can average over several possible fine details, producing blur. This is not a theorem that all VAEs must be blurry; it depends on the decoder family, model capacity, and how information is represented.</p>
+<h3>Changing the KL weight: β-VAE</h3>
+<p>You may encounter the objective <span class="math-inline">E<sub>q</sub>[log p<sub>θ</sub>(x|z)] − β·KL(q∥p)</span>. Increasing <span class="math-inline">β</span> strengthens the pressure toward the prior, often at the cost of reconstruction detail. When <span class="math-inline">β ≠ 1</span>, the expression is not the ordinary ELBO of the same unchanged generative model.</p>
+<h3>Comparing losses fairly</h3>
+<p>A frequent coding mistake is to sum the pixel reconstruction loss over all pixels but average KL across latent dimensions—or vice versa—without realizing that this changes their relative weight. Keep the reductions and likelihood assumptions consistent with the intended objective.</p>
+<div class="note"><strong>The general lesson:</strong> a VAE is not merely an autoencoder with noise. It is a likelihood-based <em>generative model</em> plus an approximate inference model, trained together through a principled lower bound.</div>
+</section>
+<section class="lesson anchor" id="recap">
+<span class="section-no">11 · The story in one view</span>
+<h2>Putting It All Together</h2>
+<p>We began with a simple ambition: learn the unknown distribution of real images, <span class="math-inline">p<sub>data</sub>(x)</span>, well enough to draw new samples. A latent-variable model gave us a convenient generative process, and the rest of the VAE followed from trying to learn that process using only observed images.</p>
+<div class="card"><div class="card-title">One continuous chain of ideas</div>
+<div class="flow"><div class="flow-node"><b>Learn p<sub>θ</sub>(x)</b><span>fit the data</span></div><div class="arrow">→</div><div class="flow-node prior"><b>Introduce z</b><span>structured generation</span></div><div class="arrow">→</div><div class="flow-node"><b>Marginalize z</b><span>likelihood integral</span></div><div class="arrow">→</div><div class="flow-node enc"><b>Infer q<sub>ϕ</sub>(z|x)</b><span>plausible explanations</span></div></div>
+<div class="flow" style="margin-top:14px"><div class="flow-node enc"><b>ELBO</b><span>trainable lower bound</span></div><div class="arrow">→</div><div class="flow-node prior"><b>KL term</b><span>compatible with prior</span></div><div class="arrow">→</div><div class="flow-node noise"><b>Reparameterize</b><span>backpropagate</span></div><div class="arrow">→</div><div class="flow-node dec"><b>Train and sample</b><span>new images</span></div></div></div>
+<p>There is a useful symmetry to remember. The <strong>decoder</strong> defines the direction in which images are generated (<span class="math-inline">z → x</span>). The <strong>encoder</strong> helps us learn from images by approximately reversing that direction (<span class="math-inline">x → z</span>). The <strong>ELBO</strong> connects the two during training. The <strong>reparameterization trick</strong> makes optimizing that connection efficient.</p>
+<h3>Check your understanding</h3>
+<div class="quiz" data-answer="1"><p>1. Why does a VAE introduce the encoder q<sub>ϕ</sub>(z|x)?</p><button type="button">To replace the decoder during generation</button><button type="button">To approximate the difficult posterior and find plausible latent explanations of x</button><button type="button">To guarantee that the KL is always zero</button><div class="feedback" role="status"></div></div><div class="quiz" data-answer="2"><p>2. Why not remove the KL term and optimize reconstruction alone?</p><button type="button">Because reconstruction cannot be differentiated</button><button type="button">Because the decoder must be linear</button><button type="button">Because arbitrary encoded regions may not align with the prior used for new generation</button><div class="feedback" role="status"></div></div><div class="quiz" data-answer="0"><p>3. What exactly changes with the reparameterization trick?</p><button type="button">The computational representation of sampling, not the resulting distribution of z</button><button type="button">The posterior becomes the standard normal distribution</button><button type="button">The model no longer contains randomness</button><div class="feedback" role="status"></div></div>
+<div class="theorem"><strong>In one sentence:</strong> A VAE learns a distribution over data by generating observations from simple latent noise, using an encoder to infer which latent codes explain observed examples and an ELBO—optimized with reparameterization—to train the whole system.</div>
+<p class="subtle">For a more mathematical treatment of the initial latent-variable generative modeling perspective, see <a href="https://deepgenerativemodels.github.io/notes/vae/" rel="noopener noreferrer" target="_blank">Variational Autoencoders — Deep Generative Models notes</a>. This tutorial develops the remaining material in a separate, intuition-first progression.</p>
+</section>
+<footer class="footer"><b>Variational Autoencoders, from First Principles</b><br/>A self-contained, story-driven tutorial · Interactive visualizations · No external libraries or scripts.<br/><a href="#top">Return to the beginning ↑</a></footer>
+</main>
+</div>
+<script>
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const NS='http://www.w3.org/2000/svg';
+  function el(tag,attrs,parent){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);if(parent)parent.appendChild(n);return n;}
+  function txt(x,y,text,attrs,parent){const node=el('text',{x,y,'font-size':12,fill:'#617386',...attrs},parent);node.textContent=text;return node;}
+  function rng(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
+  function gaussian(random){return Math.sqrt(-2*Math.log(Math.max(1e-8,random())))*Math.cos(2*Math.PI*random());}
+  function latentDemo(mode){const svg=$('latent-svg');if(!svg)return;svg.replaceChildren();const R=rng(12471);const drawPanel=(left,title)=>{const y=19,w=270,h=235;el('rect',{x:left,y,width:w,height:h,rx:12,fill:'#f8fafc',stroke:'#dce5ec'},svg);txt(left+135,40,title,{'text-anchor':'middle','font-weight':700,'font-size':13,fill:'#23374a'},svg);const cx=left+135,cy=141,s=38;for(let j=-2;j<=2;j++){el('line',{x1:cx+j*s,x2:cx+j*s,y1:58,y2:233,stroke:'#e5ebf0'},svg);el('line',{x1:left+45,x2:left+225,y1:cy+j*s,y2:cy+j*s,stroke:'#e5ebf0'},svg);}el('circle',{cx,cy,r:1.8*s,fill:'#7359bd','fill-opacity':.04,stroke:'#a28cd9','stroke-dasharray':'5 5','stroke-width':2},svg);return {cx,cy,s};};
+    const A=drawPanel(14,'Encoder distributions q(z | x)');const B=drawPanel(316,'Draw z from prior p(z)');const free=mode==='free';const centers=free?[[-2.12,1.65],[2.04,-1.55]]:[[-.58,.42],[.67,-.36]];const spread=free?.26:.64;
+    for(let k=0;k<2;k++){const color=k===0?'#237fb5':'#c96d3f';for(let i=0;i<49;i++){const x=centers[k][0]+spread*gaussian(R),y=centers[k][1]+spread*gaussian(R);el('circle',{cx:A.cx+x*A.s,cy:A.cy-y*A.s,r:2.75,fill:color,'fill-opacity':.76},svg);}}
+    for(let i=0;i<95;i++){const x=gaussian(R),y=gaussian(R);const v=free?Math.min(Math.hypot(x-centers[0][0],y-centers[0][1]),Math.hypot(x-centers[1][0],y-centers[1][1])):Math.min(Math.hypot(x-centers[0][0],y-centers[0][1]),Math.hypot(x-centers[1][0],y-centers[1][1]));el('circle',{cx:B.cx+x*B.s,cy:B.cy-y*B.s,r:2.3,fill:v<.9?'#247e70':'#b58a36','fill-opacity':.76},svg);}
+    txt(149,275,'Observed x → encoder → z',{'text-anchor':'middle','font-size':12},svg);txt(451,275,'No x → sample p(z)',{'text-anchor':'middle','font-size':12},svg);
+    $('latent-description').textContent=free?'Without KL, encoded examples can live far from the high-probability region of the standard normal prior. The decoder may reconstruct examples well, but many prior draws may fall in unfamiliar regions.':'With KL, encoded distributions tend to stay nearer the prior and often overlap more. Prior samples are now more likely to lie in regions the decoder encountered in training, while q(z | x) still carries information about each x.';
+  }
+  document.querySelectorAll('.latent-mode').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.latent-mode').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));latentDemo(b.dataset.mode);}));latentDemo('free');
+  function reparamDemo(){const svg=$('reparam-svg');if(!svg)return;svg.replaceChildren();const mu=Number($('mu-slider').value),sigma=Number($('sigma-slider').value);$('mu-value').textContent=mu.toFixed(1);$('sigma-value').textContent=sigma.toFixed(1);const xVal=x=>34+(x+6)/12*532;const yBase=205,curveScale=220;for(let x=-6;x<=6;x+=2){el('line',{x1:xVal(x),x2:xVal(x),y1:25,y2:yBase,stroke:'#e0e8ee'},svg);txt(xVal(x),228,String(x),{'text-anchor':'middle'},svg);}el('line',{x1:34,x2:566,y1:yBase,y2:yBase,stroke:'#879aa8','stroke-width':1.2},svg);const pts=[];for(let i=0;i<=260;i++){const x=-6+i*12/260;const dens=Math.exp(-.5*((x-mu)/sigma)**2)/(sigma*Math.sqrt(2*Math.PI));pts.push(`${i?'L':'M'}${xVal(x).toFixed(2)},${(yBase-dens*curveScale).toFixed(2)}`);}el('path',{d:pts.join(' '),fill:'none',stroke:'#237fb5','stroke-width':3},svg);el('line',{x1:xVal(mu),x2:xVal(mu),y1:23,y2:yBase,stroke:'#237fb5','stroke-width':1.4,'stroke-dasharray':'5 5'},svg);const noises=[-1.9,-1.4,-.9,-.45,0,.36,.7,1.2,1.75];for(let i=0;i<noises.length;i++){const x=mu+sigma*noises[i];el('circle',{cx:xVal(x),cy:194,r:5,fill:'#b58a36',stroke:'#fff','stroke-width':1.3},svg);}txt(xVal(mu)+6,20,'μ = '+mu.toFixed(1),{fill:'#237fb5','font-weight':700},svg);$('sample-example').textContent=`For ε = 1.2: z = ${mu.toFixed(1)} + ${sigma.toFixed(1)} × 1.2 = ${(mu+sigma*1.2).toFixed(2)}`;}
+  ['mu-slider','sigma-slider'].forEach(k=>$(k).addEventListener('input',reparamDemo));reparamDemo();
+  const answers=[['Correct. The encoder approximates the posterior for a known observation, so we can train without computing the exact posterior.','Not quite. The encoder is used for inference during training, not unconditional generation.'],['Correct. A decoder trained only on arbitrary reconstruction codes may not know how to use random prior draws.','Not quite. The issue is the mismatch between learned codes and the distribution used to generate new data.'],['Correct. z is still Gaussian with the same μ and σ; only its sampling computation is expressed in a differentiable way.','Not quite. Reparameterization preserves the random distribution of z and just changes how the sample is computed.']];
+  document.querySelectorAll('.quiz').forEach((quiz,q)=>{const answer=Number(quiz.dataset.answer);quiz.querySelectorAll('button').forEach((button,i)=>button.addEventListener('click',()=>{const okay=i===answer,feedback=quiz.querySelector('.feedback');feedback.style.display='block';feedback.classList.toggle('bad',!okay);feedback.textContent=answers[q][okay?0:1];quiz.querySelectorAll('button').forEach(b=>{b.style.borderColor='var(--line)';b.style.background='var(--soft)';});button.style.borderColor=okay?'#7dbfb3':'#dac083';button.style.background=okay?'var(--green-bg)':'var(--gold-bg)';}));});
+  const sections=[...document.querySelectorAll('.lesson')];const navLinks=[...document.querySelectorAll('.toc a')];function updateProgress(){const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);$('progress').style.width=(100*scrollY/max).toFixed(1)+'%';let current=sections[0]?.id;for(const section of sections){if(section.getBoundingClientRect().top<170)current=section.id;}navLinks.forEach(a=>{a.classList.toggle('active',a.hash==='#'+current);if(a.hash==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}window.addEventListener('scroll',updateProgress,{passive:true});updateProgress();
+})();
+</script>
+</body>
+</html>
