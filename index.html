@@ -6,29 +6,33 @@
     <title>Hui Wei | PhD Student</title>
     
     <style>
-        /* --- Global Variables & Reset --- */
         :root {
-            --primary-color: #0056b3; /* UC Merced-ish Blue */
+            --primary-color: #0056b3;
             --accent-color: #800000;
-            --text-color: #222;       /* Darker text for better contrast */
+            --text-color: #222;
+            --muted-color: #62666b;
             --bg-color: #fff;
-            --border-color: #e9ecef;
+            --border-color: #e5e8ec;
             --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-padding-top: 90px; }
 
         body {
             font-family: var(--font-main);
             color: var(--text-color);
-            background-color: var(--bg-color);
-            line-height: 1.6;
-            font-size: 19px; /* INCREASED: Larger base font size */
+            background: var(--bg-color);
+            line-height: 1.65;
+            font-size: 18px;
             margin: 0;
-            padding: 0;
         }
 
         a {
             color: var(--primary-color);
             text-decoration: none;
+            text-underline-offset: 3px;
             transition: color 0.2s;
         }
 
@@ -37,170 +41,287 @@
             text-decoration: underline;
         }
 
-        /* --- Layout Container --- */
-        .container {
-            max-width: 960px; /* Slightly wider to accommodate larger text */
-            margin: 0 auto;
-            padding: 40px 20px;
+        a:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 4px;
+            border-radius: 2px;
         }
 
-        /* --- Header / Profile Section --- */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Profile */
         .profile-header {
             display: flex;
-            align-items: center; 
-            gap: 50px;
-            margin-bottom: 50px;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 36px;
+            padding-bottom: 36px;
             border-bottom: 1px solid var(--border-color);
-            padding-bottom: 40px;
         }
+
+        .profile-img { flex-shrink: 0; }
 
         .profile-img img {
-            width: 240px; /* Slightly larger image */
-            height: 240px;
+            display: block;
+            width: 200px;
+            height: 200px;
             object-fit: cover;
             border-radius: 50%;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
+        .profile-info { min-width: 0; }
+
         .profile-info h1 {
-            margin: 0 0 15px 0;
-            font-size: 3rem; /* INCREASED: Larger Name */
+            margin: 0 0 12px;
+            font-size: 2.75rem;
             font-weight: 700;
+            letter-spacing: -0.025em;
             color: #111;
-            line-height: 1.1;
+            line-height: 1.15;
         }
 
         .profile-info p {
-            margin: 8px 0;
-            font-size: 1.25rem; /* INCREASED: Larger Role/School */
+            margin: 4px 0;
+            font-size: 1.125rem;
+            color: var(--muted-color);
+        }
+
+        .profile-info strong {
+            font-weight: 500;
+            color: var(--text-color);
         }
 
         .social-links {
-            margin-top: 25px;
-            font-size: 1.1rem;
+            margin-top: 18px;
+            font-size: 1.25rem;
+            line-height: 1.6;
         }
 
-        /* --- Navigation Bar --- */
-        nav {
-            position: sticky;
-            top: 0;
-            background: rgba(255, 255, 255, 0.98);
-            padding: 20px 0;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 50px;
-            z-index: 100;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        .profile-email {
+            margin-bottom: 5px;
+            color: var(--muted-color);
+            overflow-wrap: anywhere;
         }
-        
-        nav ul {
+
+        .profile-email b { font-weight: 500; }
+
+        .profile-link-list {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 2px 0;
             list-style: none;
             padding: 0;
             margin: 0;
+        }
+
+        .profile-link-list li {
+            display: flex;
+            align-items: baseline;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .social-links .separator {
+            color: #888;
+            margin: 0 0.45em;
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.98);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        nav .container { padding: 0 24px; }
+
+        nav ul {
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 30px;
+            gap: 0 28px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
         }
+
+        nav li { margin: 0; }
 
         nav a {
-            font-weight: 600;
+            display: block;
+            padding: 14px 0;
+            font-weight: 500;
+            font-size: 0.9375rem;
             color: #444;
-            text-transform: uppercase;
-            font-size: 1rem; /* INCREASED: Larger Nav Links */
-            letter-spacing: 0.5px;
         }
 
-        nav a:hover {
-            color: var(--primary-color);
-        }
+        nav a:hover { color: var(--primary-color); }
 
-        /* --- Content Sections --- */
-        section {
-            margin-bottom: 60px;
-        }
+        /* Content */
+        section { margin-bottom: 42px; }
 
         h2 {
-            font-size: 2rem; /* INCREASED: Larger Section Headers */
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 15px;
-            margin-bottom: 25px;
+            margin: 0 0 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1.875rem;
+            font-weight: 650;
+            letter-spacing: -0.02em;
+            line-height: 1.3;
             color: #111;
         }
 
-        ul {
-            padding-left: 20px;
+        h3 {
+            margin: 26px 0 16px;
+            font-size: 1.375rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #222;
         }
 
-        li {
-            margin-bottom: 15px;
+        p { margin: 0 0 14px; }
+        ul { margin: 0; padding-left: 22px; }
+        li { margin-bottom: 10px; }
+        section > :last-child { margin-bottom: 0; }
+
+        /* Experience */
+        .experience-list { list-style: none; padding: 0; }
+
+        .experience-item {
+            display: grid;
+            grid-template-columns: 40px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+            margin-bottom: 18px;
         }
 
-        /* --- Publications Specific --- */
+        .experience-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .experience-name { font-weight: 600; }
+
+        .experience-detail {
+            margin-top: 2px;
+            color: var(--muted-color);
+            font-size: 1rem;
+        }
+
+        /* Publications */
+        .publication-heading-note {
+            display: inline-block;
+            font-size: 0.9375rem;
+            font-weight: 400;
+            letter-spacing: normal;
+            color: var(--muted-color);
+        }
+
+        #publications > ul { list-style: none; padding: 0; }
+
+        #publications > ul + h3 { margin-top: 48px; }
+
+        .publication-contribution-note {
+            font-size: 0.9375rem;
+            color: var(--muted-color);
+        }
+
         .pub-item {
-            margin-bottom: 25px;
+            margin-bottom: 24px;
+            font-size: 1rem;
+            line-height: 1.55;
+            color: #444;
         }
-        
+
         .pub-title {
-            font-weight: 700;
-            color: #000;
-            font-size: 1.05em;
+            display: inline-block;
+            margin-bottom: 4px;
+            font-weight: 650;
+            color: #17191c;
+            font-size: 1.125rem;
+            line-height: 1.45;
         }
+
+        .pub-item b { color: #222; font-weight: 600; }
+
+        .pub-item em {
+            display: inline-block;
+            margin-top: 3px;
+            color: var(--muted-color);
+        }
+
+        .pub-item a { display: inline-block; margin-right: 6px; }
 
         .highlight {
-            color: #d9534f;
-            font-weight: bold;
+            display: inline-block;
+            margin-top: 3px;
+            color: var(--accent-color);
+            font-size: 0.9375rem;
+            font-weight: 600;
         }
 
-        /* --- Footer --- */
+        /* Footer */
         footer {
-            margin-top: 100px;
-            padding-top: 30px;
+            margin-top: 44px;
+            padding-top: 20px;
             border-top: 1px solid var(--border-color);
             text-align: center;
-            font-size: 1rem;
-            color: #666;
+            font-size: 0.875rem;
+            color: var(--muted-color);
         }
 
-        .quote {
-            font-style: italic;
-            margin-bottom: 15px;
-            display: block;
-        }
+        /* Mobile */
+        @media (max-width: 680px) {
+            html { scroll-padding-top: 110px; }
+            .container { padding: 28px 20px; }
+            nav .container { padding: 0 16px; }
+            nav ul { gap: 0 18px; }
+            nav a { padding: 9px 0; font-size: 0.875rem; }
 
-        /* --- Mobile Responsiveness --- */
-        @media (max-width: 768px) {
             .profile-header {
                 flex-direction: column;
                 text-align: center;
-                gap: 25px;
+                gap: 22px;
+                padding-bottom: 28px;
+                margin-bottom: 30px;
             }
-            .profile-img img {
-                width: 200px;
-                height: 200px;
-            }
-            nav ul {
-                gap: 15px;
-            }
-            .profile-info h1 {
-                font-size: 2.5rem;
-            }
+
+            .profile-img img { width: 180px; height: 180px; }
+            .profile-info { width: 100%; }
+            .profile-info h1 { font-size: 2.5rem; }
+            .profile-link-list { justify-content: center; }
+            section { margin-bottom: 34px; }
+            h2 { font-size: 1.75rem; }
+            .publication-heading-note { display: block; margin-top: 6px; }
+            .experience-item { gap: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            a { transition: none; }
         }
     </style>
 </head>
 
 <body>
 
-    <nav>
-        <div class="container" style="padding: 0; margin: 0 auto;">
+    <nav aria-label="Main navigation">
+        <div class="container">
             <ul>
                 <li><a href="#about">About</a></li>
                 <li><a href="#research">Research</a></li>
-                <li><a href="#experiences">Experiences</a></li>
-                <li><a href="#honors">Honors</a></li>
+                <li><a href="#experiences">Experience</a></li>
                 <li><a href="#publications">Publications</a></li>
-                <li><a href="#services">Services</a></li>
-                <li><a href="#miscellaneous">Misc</a></li>
-                <li><a href="#hobbies">Hobbies</a></li>
+                <li><a href="#services">Service</a></li>
+                <li><a href="#notes">Notes</a></li>
             </ul>
         </div>
     </nav>
@@ -209,19 +330,21 @@
         
         <header class="profile-header">
             <div class="profile-img">
-                <a href="./img/hui.jpeg"><img src="./img/hui.jpeg" alt="Hui Wei"></a>
+                <a href="./img/hui.jpeg"><img src="./img/hui.jpeg" alt="Hui Wei" width="200" height="200"></a>
             </div>
             <div class="profile-info">
                 <h1>Hui Wei</h1>
                 <p><strong>PhD Student in Computer Science</strong></p>
-                <p>Electrical Engineering and Computer Science</p>
                 <p>University of California, Merced</p>
                 
                 <div class="social-links">
-                    <b>Email</b>: <a href="mailto:huiwei2@ucmerced.edu">huiwei2@ucmerced.edu</a> <br>
-                    <a href="https://scholar.google.com/citations?user=qt7lMpgAAAAJ&hl=en" target="_blank">[Google Scholar]</a>
-                    &nbsp;
-                    <a href="./docs/Resume.pdf" target="_blank">[Resume/CV]</a>
+                    <div class="profile-email"><b>Email</b>: <a href="mailto:huiwei2@ucmerced.edu">huiwei2@ucmerced.edu</a></div>
+                    <ul class="profile-link-list" aria-label="Profile links">
+                        <li><a href="./docs/Resume.pdf" target="_blank" rel="noopener noreferrer">CV</a></li>
+                        <li><span class="separator" aria-hidden="true">&middot;</span><a href="https://scholar.google.com/citations?user=qt7lMpgAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a></li>
+                        <li><span class="separator" aria-hidden="true">&middot;</span><a href="https://github.com/wll199566" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                        <li><span class="separator" aria-hidden="true">&middot;</span><a href="https://www.linkedin.com/in/huiwei66/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                    </ul>
                 </div>
             </div>
         </header>
@@ -229,11 +352,12 @@
         <section id="about">
             <h2>About Me</h2>
             <p>
-                I am a PhD student at <a href="https://eecs.ucmerced.edu/" target="_blank">University of California, Merced</a>, working with Prof. <a href="https://www.panslab.com/people" target="_blank">Shijia Pan</a> in the PANS lab. 
+                I am a PhD student in Computer Science at the <a href="https://eecs.ucmerced.edu/" target="_blank" rel="noopener noreferrer">University of California, Merced</a>, advised by Prof. <a href="https://www.panslab.com/people" target="_blank" rel="noopener noreferrer">Shijia Pan</a>.
             </p>
             <p>
-                I obtained my Master's degree from <a href="https://cs.nyu.edu/home/index.html" target="_blank">New York University</a> (NYU), advised by Prof. <a href="http://razavian.net/#" target="_blank">Narges Razavian</a>. I obtained my Bachelor's degree in <a href="https://sice.bupt.edu.cn/" target="_blank">Beijing University of Posts and Telecommunications</a> (BUPT).
+                Previously, I earned my master's degree from <a href="https://cs.nyu.edu/home/index.html" target="_blank" rel="noopener noreferrer">New York University</a>, where I was advised by Prof. <a href="http://razavian.net/#" target="_blank" rel="noopener noreferrer">Narges Razavian</a>, and my bachelor's degree from <a href="https://sice.bupt.edu.cn/" target="_blank" rel="noopener noreferrer">Beijing University of Posts and Telecommunications</a> (BUPT). I also worked as a research intern at <a href="https://research.adobe.com/" target="_blank" rel="noopener noreferrer">Adobe Research</a> and <a href="https://www.linkedin.com/company/paii-inc/" target="_blank" rel="noopener noreferrer">PAII Inc.</a>, and as a research assistant at <a href="https://www.umass.edu/cics/" target="_blank" rel="noopener noreferrer">UMass Amherst</a> and <a href="https://nyulangone.org/" target="_blank" rel="noopener noreferrer">NYU Langone Health</a>.
             </p>
+            <p>Outside research, I enjoy basketball, hiking, driving, and reading.</p>
         </section>
 
         <section id="research">
@@ -245,17 +369,42 @@
                 <li>Large Language Models</li>
                 <li>Time Series Analysis</li>
             </ul>
+            <p>
+                My work on large language models focuses on evaluation, agents (reasoning, planning, and memory), post-training, safety, and multimodal learning. My work in time series analysis and modeling focuses on building reliable and robust models for data with missing observations and substantial heterogeneity, with applications to real-world health and environmental data.
+            </p>
         </section>
 
         <section id="experiences">
             <h2>Experiences</h2>
-            <ul>
-                <li><strong>01/2025 - Now:</strong> Ph.D. student in Computer Science, University of California, Merced, USA.</li>
-                <li><strong>05/2024 - 08/2024:</strong> Research Scientist Intern, PAII Inc., Palo Alto, USA.</li>
-                <li><strong>09/2020 - 01/2025:</strong> Research and Teaching Assistant, Computer Science Dept, UMass Amherst, USA.</li>
-                <li><strong>06/2019 - 06/2020:</strong> Research Assistant, Population Health Dept, NYU Langone Health, USA.</li>
-                <li><strong>09/2017 - 05/2019:</strong> Master's student in Computer Science, New York University, USA.</li>
-                <li><strong>09/2013 - 06/2017:</strong> Bachelor's student in Telecommunication Engineering, BUPT, China.</li>
+            <ul class="experience-list">
+                <li class="experience-item">
+                    <img class="experience-logo" src="./img/adobe.png" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <span class="experience-name">Adobe Research</span> &middot; Research Scientist Intern
+                        <div class="experience-detail">May 2026 &ndash; Aug 2026 &middot; San Jose, USA</div>
+                    </div>
+                </li>
+                <li class="experience-item">
+                    <img class="experience-logo" src="./img/paii.jpg" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <span class="experience-name">PAII Inc.</span> &middot; Research Scientist Intern
+                        <div class="experience-detail">May 2024 &ndash; Aug 2024 &middot; Palo Alto, USA</div>
+                    </div>
+                </li>
+                <li class="experience-item">
+                    <img class="experience-logo" src="./img/umass-logo.png" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <span class="experience-name">UMass Amherst</span> &middot; Research and Teaching Assistant
+                        <div class="experience-detail">Sep 2020 &ndash; Jan 2025 &middot; Department of Computer Science, USA</div>
+                    </div>
+                </li>
+                <li class="experience-item">
+                    <img class="experience-logo" src="./img/nyulangonehealth_logo.jpg" alt="" width="40" height="40" loading="lazy">
+                    <div>
+                        <span class="experience-name">NYU Langone Health</span> &middot; Research Assistant
+                        <div class="experience-detail">Jun 2019 &ndash; Jun 2020 &middot; Department of Population Health, USA</div>
+                    </div>
+                </li>
             </ul>
         </section>
 
@@ -263,7 +412,7 @@
             <h2>Honors and Awards</h2>
             <ul>
                 <li>
-                    <a href="https://2025.aclweb.org/program/awards/">ACL SAC Highlights Award, 2025.</a>
+                    <a href="https://2025.aclweb.org/program/awards/">ACL Senior Area Chair Highlights Award, 2025.</a>
                 </li>
                 <li>
                     Best Paper Award, IASA Workshop at MobiCom, 2025.
@@ -278,10 +427,32 @@
         </section>
 
         <section id="publications">
-            <h2>Publications</h2>
-            <p style="font-size: 0.9em; color: #666; margin-bottom: 20px;">* indicates equal contribution.</p>
+            <h2>Selected Publications <span class="publication-heading-note">(Full list on <a href="https://scholar.google.com/citations?user=qt7lMpgAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>)</span></h2>
+            <p class="publication-contribution-note">* indicates equal contribution.</p>
             
+            <h3>Large Language Models</h3>
             <ul>
+                <li class="pub-item">
+                    <span class="pub-title">ReLevel: A Framework for Adaptive Self-Reflection in Multi-Level Planning for Long-Horizon Agents.</span><br>
+                    <b>Hui Wei</b>, Xiang Chen, Sungchul Kim, Rui Wang, Raghavendra Addanki, Junda Wu, Shijia Pan, Tong Yu.<br>
+                    <em>The 35th ACM International Conference on Information and Knowledge Management (CIKM), 2026.</em><br>
+                    <a href="https://doi.org/10.1145/3799682.3840277" target="_blank" rel="noopener noreferrer">[Paper]</a>
+                </li>
+
+                <li class="pub-item">
+                    <span class="pub-title">Filesystem-Based Memory for LLM Agents: Organization, Evolution, and Sustainability.</span><br>
+                    Sizhe Zhou*, Sheldon Yu*, <b>Hui Wei*</b>, Junda Wu, Siru Ouyang, Yizhu Jiao, Shijia Pan, Julian McAuley, Yu Zhang, Tong Yu, Jiawei Han.<br>
+                    <em>arXiv preprint 2607.26637, 2026.</em><br>
+                    <a href="https://arxiv.org/abs/2607.26637" target="_blank" rel="noopener noreferrer">[Paper]</a>
+                </li>
+
+                <li class="pub-item">
+                    <span class="pub-title">How Hard Does It Think? Analyzing Step-Aware Reasoning Energy in LLM Chain-of-Thought Trajectories.</span><br>
+                    <b>Hui Wei</b>, Junda Wu, Sheldon Yu, Sizhe Zhou, Yizhu Jiao, Ming Zhong, Bowen Jin, Tong Yu, Shijia Pan, Jiawei Han, Julian McAuley.<br>
+                    <em>arXiv preprint 2607.28674, 2026.</em><br>
+                    <a href="https://arxiv.org/abs/2607.28674" target="_blank" rel="noopener noreferrer">[Paper]</a>
+                </li>
+
                 <li class="pub-item">
                     <span class="pub-title">Cost-Awareness in Tree-Search LLM Planning: A Systematic Study.</span><br>
                     Zihao Zhang, <b>Hui Wei</b>, Kenan Jiang, Shijia Pan, Shu Kai, Fei Liu.<br>
@@ -290,16 +461,8 @@
                 </li>
 
                 <li class="pub-item">
-                    <span class="pub-title">RARR: Robust Real-World Activity Recognition with Vibration by Scavenging Near-Surface Audio Online.</span><br>
-                    Dong Yoon Lee, Alyssa Weakley, <b>Hui Wei</b>, Blake Brown, Keyana Carrion, Shijia Pan.<br>
-                    <em>The 3rd ACM International Workshop on Intelligent Acoustic Systems and Applications (IASA), MobiCom, 2025.</em><br>
-                    <span class="highlight">Best Paper Award.</span><br>
-                    <a href="https://arxiv.org/abs/2508.21167" target="_blank">[Paper]</a>
-                </li>
-
-                <li class="pub-item">
                     <span class="pub-title">A Survey of Foundation Models for IoT: Taxonomy and Criteria-Based Analysis.</span><br>
-                    <b>Hui Wei</b>, Dong Yoon Lee*, Shubham Rohal*, Zhizhang Hu, Shiwei Fang, Shijia Pan.<br>
+                    <b>Hui Wei</b>, Dong Yoon Lee*, Shubham Rohal*, Zhizhang Hu, Ryan Rossi, Shiwei Fang, Shijia Pan.<br>
                     <em>CCF Transactions on Pervasive Computing and Interaction (CCF TPCI), 2025.</em><br>
                     <a href="https://arxiv.org/abs/2506.12263" target="_blank">[Paper]</a>
                 </li>
@@ -309,20 +472,6 @@
                     Jingyang Lin, Andy Wong, Tian Xia, Shenghua He, <b>Hui Wei</b>, Mei Han, Jiebo Luo.<br>
                     <em>The 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2025.</em><br>
                     <a href="https://arxiv.org/abs/2502.13127" target="_blank">[Paper]</a>
-                </li>
-
-                <li class="pub-item">
-                    <span class="pub-title">Response-Level Rewards Are All You Need for Online Reinforcement Learning in LLMs: A Mathematical Perspective.</span><br>
-                    Shenghua He*, Tian Xia*, Xuan Zhou*, <b>Hui Wei</b>.<br>
-                    <em>arXiv preprint 2506.02553, 2025.</em><br>
-                    <a href="https://www.arxiv.org/abs/2506.02553" target="_blank">[Paper]</a>
-                </li>
-
-                <li class="pub-item">
-                    <span class="pub-title">Graph-Based Physics-Guided Urban PM2.5 Air Quality Imputation with Constrained Monitoring Data.</span><br>
-                    <b>Hui Wei*</b>, Shangjie Du*, Dong Yoon Lee, Zhizhang Hu, Shijia Pan.<br>
-                    <em>ACM Transactions on Sensor Networks (TOSN), 2025.</em><br>
-                    <a href="https://dl.acm.org/doi/10.1145/3734869" target="_blank">[Paper]</a>
                 </li>
 
                 <li class="pub-item">
@@ -336,11 +485,35 @@
                 </li>
 
                 <li class="pub-item">
+                    <span class="pub-title">Response-Level Rewards Are All You Need for Online Reinforcement Learning in LLMs: A Mathematical Perspective.</span><br>
+                    Shenghua He*, Tian Xia*, Xuan Zhou*, <b>Hui Wei</b>.<br>
+                    <em>arXiv preprint 2506.02553, 2025.</em><br>
+                    <a href="https://www.arxiv.org/abs/2506.02553" target="_blank">[Paper]</a>
+                </li>
+
+                <li class="pub-item">
                     <span class="pub-title">Systematic Evaluation of LLM-as-a-Judge in LLM Alignment Tasks: Explainable Metrics and Diverse Prompt Templates.</span><br>
                     <b>Hui Wei*</b>, Shenghua He*, Tian Xia, Fei Liu, Andy Wong, Jingyang Lin, Mei Han.<br>
                     <em>Building Trust on LLMs and LLM applications Workshop, ICLR, 2025.</em><br>
                     <a href="https://www.arxiv.org/abs/2408.13006" target="_blank">[Paper]</a> 
                     <a href="https://github.com/shenghh2015/llm-judge-eval" target="_blank">[Code]</a>
+                </li>
+            </ul>
+
+            <h3>Time Series Analysis</h3>
+            <ul>
+                <li class="pub-item">
+                    <span class="pub-title">FROST: Foundation-model Representations with Domain Knowledge for Spatially and Temporally Robust Frost Prediction.</span><br>
+                    <b>Hui Wei</b>, Dong Yoon Lee, Shijia Pan.<br>
+                    <em>The 2nd ACM International Workshop on Foundation Models for Energy-Efficient Buildings, Cities, Transportation, and Sustainability (FMSust), BuildSys, 2026.</em><br>
+                    <a href="https://doi.org/10.1145/3765611.3815487" target="_blank" rel="noopener noreferrer">[Paper]</a>
+                </li>
+
+                <li class="pub-item">
+                    <span class="pub-title">Graph-Based Physics-Guided Urban PM2.5 Air Quality Imputation with Constrained Monitoring Data.</span><br>
+                    Shangjie Du*, <b>Hui Wei*</b>, Dong Yoon Lee, Zhizhang Hu, Shijia Pan.<br>
+                    <em>ACM Transactions on Sensor Networks (TOSN), 2025.</em><br>
+                    <a href="https://dl.acm.org/doi/10.1145/3734869" target="_blank">[Paper]</a>
                 </li>
 
                 <li class="pub-item">
@@ -360,52 +533,31 @@
                     <a href="https://github.com/maxxu05/rebar" target="_blank">[Code]</a> 
                     <a href="./docs/rebar_poster.pdf" target="_blank">[Poster]</a>
                 </li>
-
-                <li class="pub-item">
-                    <span class="pub-title">On Gaps of Clinical Diagnosis of Dementia Subtypes: A Study of Alzheimer's Disease and Lewy Body Disease.</span><br>
-                    <b>Hui Wei</b>, Arjun V. Masurkar, Narges Razavian.<br>
-                    <em>Frontiers in Aging Neuroscience, 2023.</em><br>
-                    <a href="https://www.frontiersin.org/articles/10.3389/fnagi.2023.1149036/full" target="_blank">[Paper]</a> 
-                    <a href="./docs/AAIC_Poster_Hui_Wei.pdf" target="_blank">[Poster]</a>
-                </li>
             </ul>
         </section>
 
         <section id="services">
             <h2>Services</h2>
             <ul>
-		<li> PC member, CIKM 2026 Demo Track. </li>
-		<li>Reviewer, Structured Data for Health Workshop, ICML 2026. </li> 
-		<li>Reviewer, Building Trust in LLMs and LLM Applications Workshop, ICLR 2025.</li>
-                <li>Reviewer, IEEE Journal of Biomedical and Health Informatics (JBHI), 2024.</li>
-                <li>Reviewer, Learning from Time Series for Health Workshop, NeurIPS 2022 and ICLR 2024.</li>
-                <li>Evaluation committee, DATA Workshop, Sensys & Buildsys 2022, 2023, 2024.</li>
-                <li>Panelist, PhD student panel at Candidate Friday, UMass Amherst CICS 2022.</li>
-                <li>Organizer, <a href="./data_meets_healthcare.html" target="_blank">Data meets Healthcare seminar</a>, UMass Amherst 2020 and 2021.</li>
+                <li><strong>Committee Member:</strong> CIKM 2026 Demo Track; DATA Workshop, SenSys &amp; BuildSys 2022, 2023, 2024.</li>
+                <li><strong>Reviewer:</strong> WWW 2027; Structured Data for Health Workshop, ICML 2026; Building Trust in LLMs and LLM Applications Workshop, ICLR 2025; Learning from Time Series for Health Workshop, ICLR 2024 and NeurIPS 2022; CCF Transactions on Pervasive Computing and Interaction (CCF TPCI); IEEE Internet of Things Journal; IEEE Journal of Biomedical and Health Informatics (JBHI), 2024; Frontiers in Earth Science.</li>
+                <li><strong>Organizer and Host:</strong> <a href="./data_meets_healthcare.html" target="_blank">Data meets Healthcare seminar</a>, UMass Amherst 2020 and 2021.</li>
             </ul>
         </section>
 
-        <section id="miscellaneous">
-            <h2>Miscellaneous</h2>
+        <section id="notes">
+            <h2>Notes &amp; Tutorials</h2>
             <ul>
                 <li><a href="./docs/Notes_for_Neural_ODE.pdf" target="_blank">Notes for Neural ODE paper.</a></li>
                 <li><a href="./docs/Note_for_Survival_Analysis.pdf" target="_blank">Notes for Survival Analysis.</a></li>
                 <!-- <li><a href="./docs/Notes_for_VAE.pdf" target="_blank">Notes for Variational Autoencoder.</a></li> -->
                 <li><a href="./docs/VAE_Tutorial.html" target="_blank">Notes for Variational Autoencoder (co-authored with ChatGPT).</a></li>
-                <li><a href="./docs/RLHF_derivation.pdf" target="blank">RLHF Derivation.</a></li>
+                <li><a href="./docs/RLHF_derivation.pdf" target="blank">Notes for RLHF and DPO.</a></li>
             </ul>
         </section>
 
-        <section id="hobbies">
-            <h2>Hobbies</h2>
-            <p>Basketball, running, swimming, hiking, reading, music, movies.</p>
-        </section>
-
         <footer>
-            <span class="quote">"Stay Hungry, Stay Foolish." -- Steve Jobs</span>
-            <span class="quote">"Don't ever let someone tell you, you can't do something..." -- The Pursuit of Happyness</span>
-            <br>
-            Last updated: 10/04/2025
+            Last updated: <time datetime="2026-11-14">November 14, 2026</time>
         </footer>
     </div>
 
