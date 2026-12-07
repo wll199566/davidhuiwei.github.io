@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Union-Find (Disjoint Set Union)</title>
+<style>:root { color-scheme: light; --ink:#202b3b; --muted:#526278; --accent:#125b67; --line:#d6e1e7; --panel:#f0f6f8; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:#fcfdfd; font: 1rem/1.65 system-ui,sans-serif; }
+.shell { width:min(72rem, 100% - 2rem); margin-inline:auto; }
+header { background:#12363f; color:white; padding:clamp(2rem, 7vw, 5rem) 0; border-bottom:.35rem solid #5ac1b3; }
+.eyebrow { font-size:.81rem; color:#c4ebe5; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin:0; }
+h1 { font:700 clamp(3rem, 9vw, 6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.23em 0 .15em; }
+.subtitle { color:#deeeef; font-size:clamp(1rem, 3vw, 1.4rem); margin:0; }
+.layout { display:grid; grid-template-columns:minmax(11rem, 15rem) minmax(0, 1fr); gap:clamp(1.5rem, 5vw, 5rem); align-items:start; padding-block:2rem 4rem; }
+nav { border-inline-start:2px solid var(--line); padding-inline-start:1rem; position:sticky; top:1rem; max-height:calc(100vh - 2rem); overflow:auto; font-size:.89rem; }
+nav ol { padding-inline-start:1.4rem; margin:.5rem 0; }
+nav li { padding:.18rem 0; }
+nav h2 { margin:0; font-size:1.05rem; }
+a { color:var(--accent); text-underline-offset:.2em; }
+a:focus-visible, button:focus-visible, input:focus-visible, pre:focus-visible { outline:3px solid #a65d17; outline-offset:3px; }
+.skip { position:absolute; top:-10rem; background:white; padding:.5rem 1rem; }
+.skip:focus { top:.5rem; }
+section { margin-top:2.6rem; border-top:1px solid var(--line); scroll-margin-top:1rem; }
+section h2 { font:700 clamp(1.6rem, 4vw, 2.25rem)/1.18 Georgia,serif; letter-spacing:-.025em; }
+h3,h4 { line-height:1.3; margin-top:1.6em; }
+code,pre,.array { font-family:ui-monospace, SFMono-Regular, Consolas, monospace; }
+p code, li code, td code { background:#e8f1f2; padding:.1em .28em; border-radius:.2rem; overflow-wrap:anywhere; }
+pre { background:#182638; color:#e4f3f4; border-radius:.65rem; padding:1rem 1.15rem; overflow:auto; font-size:.87rem; line-height:1.55; tab-size:4; }
+.table-wrap { overflow-x:auto; margin:1rem 0; }
+table { width:100%; border-collapse:collapse; font-size:.92rem; }
+th,td { border-bottom:1px solid var(--line); text-align:left; padding:.6rem .75rem; vertical-align:top; }
+th { background:var(--panel); }
+figure { margin:1rem 0; border:1px solid var(--line); background:var(--panel); border-radius:.75rem; padding:.85rem 1rem; }
+figure svg { display:block; width:100%; max-width:38rem; margin-inline:auto; }
+figcaption { margin:.4rem 0; font-size:.95rem; }
+.controls { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-top:.75rem; }
+button { flex:none; cursor:pointer; font:inherit; font-weight:650; background:white; color:var(--accent); border:1px solid #8ba9ae; border-radius:.35rem; padding:.25rem .7rem; }
+button:disabled { opacity:.48; cursor:default; }
+.scrubber { display:flex; align-items:center; gap:.5rem; flex:1 1 10rem; }
+input[type=range] { accent-color:var(--accent); min-width:4rem; width:100%; }
+.node { fill:white; stroke:#74899a; stroke-width:2; }
+.root { fill:#d6f0e9; stroke:#18655b; }
+.active { fill:#fff0c0; stroke:#955317; stroke-width:3; }
+.edge { stroke:#597386; stroke-width:2; }
+.visited { stroke:#955317; stroke-width:3; }
+svg text { fill:var(--ink); font:700 17px ui-monospace,monospace; text-anchor:middle; dominant-baseline:central; }
+.array { display:block; color:var(--muted); font-size:.87rem; }
+@media(max-width:52rem) { .layout { grid-template-columns:1fr; } nav { position:static; max-height:none; } nav ol { columns:2 12rem; } }
+@media print { nav,.controls,.skip { display:none; } .layout { display:block; } header { color:black; background:white; padding:0; } .eyebrow,.subtitle { color:inherit; } pre { color:black; background:#f3f3f3; white-space:pre-wrap; } figure,tr { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#tutorial">Skip to tutorial</a>
+<header><div class="shell"><p class="eyebrow">Data structures · Python</p><h1>Union-Find</h1><p class="subtitle">Disjoint Set Union (DSU)</p></div></header>
+<div class="shell layout">
+<nav aria-label="Contents"><h2>Contents</h2><ol><li><a href="#section-1">What problem does Union-Find solve?</a></li><li><a href="#section-2">How does Union-Find represent groups?</a></li><li><a href="#section-3">Basic Union-Find implementation</a></li><li><a href="#section-4">Complete Union-Find walkthrough</a></li><li><a href="#section-5">Why do we need to optimize Union-Find?</a></li><li><a href="#section-6">Optimization 1 — Path compression</a></li><li><a href="#section-7">Optimization 2 — Union by size</a></li><li><a href="#section-8">Complete reusable Union-Find template</a></li><li><a href="#section-9">When should we use Union-Find?</a></li><li><a href="#section-10">Apply Union-Find to our LeetCode problem</a></li><li><a href="#section-11">Common pitfalls</a></li><li><a href="#section-12">Recommended practice order</a></li><li><a href="#section-13">Mental model to remember</a></li></ol></nav>
+<main id="tutorial">
+<noscript><p>Enable JavaScript to see the diagrams and use the walkthroughs. The tutorial and Python examples are available below.</p></noscript>
+<p>Union-Find, also known as <strong>Disjoint Set Union (DSU)</strong>, is a data structure designed to efficiently manage groups of elements and determine whether two elements belong to the same group.</p><p>To understand Union-Find, we will first build it from scratch without any optimization, and then understand why and how to optimize it.</p><section id="section-1"><h2>1. What problem does Union-Find solve?</h2><p>Suppose we have six people:</p><p>Initially, six independent groups.</p><figure data-diagram="singletons"></figure><p>We want to support three operations:</p><ul><li><strong>Union:</strong> Connect two people, thereby merging their groups.</li><li><strong>Find:</strong> Identify which group a person belongs to.</li><li><strong>Connectivity check:</strong> Determine whether two people belong to the same group.</li></ul><p>Suppose we perform the following operations:</p><p>After these operations:</p><figure data-diagram="intro"></figure><pre tabindex="0"><code>connected(0, 3)  # True
+connected(1, 2)  # True
+connected(0, 4)  # False</code></pre><p>Notice that we never directly connected <code>0</code> and <code>3</code>, but they belong to the same group through transitive connections.</p><p>This is exactly the problem Union-Find is designed to solve.</p></section><section id="section-2"><h2>2. How does Union-Find represent groups?</h2><h3>2.1 Use a tree to represent each group</h3><p>Instead of explicitly maintaining a list or set of members for every group, Union-Find represents each group as a rooted tree.</p><p>Every node has a parent pointer, and every tree has a root node.</p><p>Arrows point from a node to its parent. Each root represents an entire group.</p><figure data-diagram="forest"></figure><p>The fundamental property is:</p><p><strong>Two nodes belong to the same group if and only if they have the same root.</strong></p><p>In this example:</p><ul><li>The root of nodes <code>0</code>, <code>1</code>, <code>2</code>, and <code>3</code> is <code>0</code>.</li><li>The root of nodes <code>4</code> and <code>5</code> is <code>4</code>.</li></ul><p>The root is also called the <strong>representative</strong> of the group.</p><h3>2.2 Use an array to represent the trees</h3><p>We do not need to implement a tree node class. We only need a <code>parent</code> array.</p><pre tabindex="0"><code>parent[x] = the parent of node x</code></pre><p>For the trees above:</p><pre tabindex="0"><code>parent = [0, 0, 0, 2, 4, 4]</code></pre><p>For example:</p><div class="table-wrap"><table><thead><tr><th scope="col">Node</th><th scope="col">Parent</th><th scope="col">Root</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>2</td><td>0</td><td>0</td></tr><tr><td>3</td><td>2</td><td>0</td></tr><tr><td>4</td><td>4</td><td>4</td></tr><tr><td>5</td><td>4</td><td>4</td></tr></tbody></table></div><p>How do we determine whether a node is a root?</p><pre tabindex="0"><code>parent[x] == x</code></pre><p>A root node is its own parent.</p></section><section id="section-3"><h2>3. Basic Union-Find implementation</h2><p>There are three fundamental steps: initialization, find, and union.</p><h3>3.1 Initialization</h3><p>Initially, every node belongs to its own group. Therefore, every node is its own parent.</p><pre tabindex="0"><code>n = 6
+parent = list(range(n))</code></pre><pre tabindex="0"><code>parent = [0, 1, 2, 3, 4, 5]</code></pre><p>We have six trees, each containing exactly one node.</p><h3>3.2 Find operation</h3><p><strong>Goal:</strong> Find the root of the tree containing node <code>x</code>.</p><p>Starting from <code>x</code>, we repeatedly follow its parent pointer until we encounter a node whose parent is itself.</p><p>Suppose we have:</p><pre tabindex="0"><code>parent = [0, 0, 1, 2]</code></pre><h4>find(3): Step through the parent chain</h4><figure data-diagram="find"></figure><h4>Iterative implementation</h4><pre tabindex="0"><code>def find(x):
+    while parent[x] != x:
+        x = parent[x]
+
+    return x</code></pre><h4>Recursive implementation</h4><pre tabindex="0"><code>def find(x):
+    if parent[x] == x:
+        return x
+
+    return find(parent[x])</code></pre><p>Both implementations perform the same operation.</p><p>For the example above:</p><pre tabindex="0"><code>find(3)  # 0
+find(2)  # 0
+find(1)  # 0
+find(0)  # 0</code></pre><p>Now we can determine whether two nodes belong to the same group:</p><pre tabindex="0"><code>def connected(a, b):
+    return find(a) == find(b)</code></pre><h3>3.3 Union operation</h3><p><strong>Goal:</strong> Merge the groups containing nodes <code>a</code> and <code>b</code>.</p><p>The important observation is that we do not need to update every node in the two groups. We only need to connect their roots.</p><p>Suppose we have two groups:</p><figure data-diagram="merge"></figure><p>Connecting the two roots merges both trees, including all their descendants.</p><p>To perform <code>union(1, 3)</code>:</p><pre tabindex="0"><code>root_a = find(1)  # 0
+root_b = find(3)  # 2</code></pre><p>Since the roots are different, we connect them:</p><pre tabindex="0"><code>parent[root_b] = root_a</code></pre><p>The parent array changes from:</p><pre tabindex="0"><code># Before
+parent = [0, 0, 2, 2]
+
+# After
+parent = [0, 0, 0, 2]</code></pre><p>Notice that we only changed <code>parent[2]</code>. Nevertheless, node <code>3</code> now also belongs to group <code>0</code>, because its parent chain is:</p><pre tabindex="0"><code>3 → 2 → 0</code></pre><h4>Basic implementation</h4><pre tabindex="0"><code>def union(a, b):
+    root_a = find(a)
+    root_b = find(b)
+
+    if root_a == root_b:
+        return False
+
+    parent[root_b] = root_a
+
+    return True</code></pre><p>We return <code>True</code> if two different groups are successfully merged, and <code>False</code> if they are already in the same group.</p></section><section id="section-4"><h2>4. Complete Union-Find walkthrough</h2><p>The following interactive example demonstrates how the parent array, tree structure, and number of components change after each union operation.</p><figure data-diagram="walk"></figure><p>The basic Union-Find data structure is already functional. However, it has an important performance problem.</p></section><section id="section-5"><h2>5. Why do we need to optimize Union-Find?</h2><p>Consider the following tree:</p><figure data-diagram="chain"></figure><p>If the tree becomes a long chain, finding the root requires traversing almost every node.</p><p>Therefore, the worst-case time complexity of the basic <code>find()</code> and <code>union()</code> operations is O(n).</p><p>To solve this problem, we introduce two optimization techniques:</p><ul><li>Path compression.</li><li>Union by size (or union by rank).</li></ul></section><section id="section-6"><h2>6. Optimization 1 — Path compression</h2><h3>6.1 Intuition</h3><p>When we call <code>find(3)</code>, suppose we traverse:</p><pre tabindex="0"><code>3 → 2 → 1 → 0</code></pre><p>After reaching node <code>0</code>, we know that all visited nodes have the same root.</p><p>Why not make all these nodes point directly to the root?</p><figure data-diagram="compress"></figure><p>The first <code>find(3)</code> still requires following the original parent chain. However, subsequent calls become much faster because the tree is flatter.</p><h3>6.2 Implementation</h3><p>Compare the original implementation and the optimized implementation.</p><p><strong>Without compression</strong></p><pre tabindex="0"><code>def find(x):
+    if parent[x] == x:
+        return x
+
+    return find(parent[x])</code></pre><p><strong>With compression</strong></p><pre tabindex="0"><code>def find(x):
+    if parent[x] != x:
+        parent[x] = find(parent[x])
+
+    return parent[x]</code></pre><p>The critical difference is:</p><pre tabindex="0"><code>parent[x] = find(parent[x])</code></pre><p>Instead of simply returning the root, we also update the current node's parent to that root.</p><h3>6.3 How does the recursion perform path compression?</h3><p>Suppose:</p><pre tabindex="0"><code>parent = [0, 0, 1, 2]
+find(3)</code></pre><p><strong>Phase 1: Recursive calls</strong></p><figure data-diagram="calls"></figure><p><strong>Phase 2: Return and update parents</strong></p><figure data-diagram="returns"></figure><p>The recursive calls find the root. As the recursion returns, every visited node updates its parent pointer.</p><p>This is a good example of using the return value of recursion to modify a data structure.</p></section><section id="section-7"><h2>7. Optimization 2 — Union by size</h2><h3>7.1 Intuition</h3><p>When merging two trees, we have two possible choices:</p><pre tabindex="0"><code>parent[root_a] = root_b</code></pre><p>or:</p><pre tabindex="0"><code>parent[root_b] = root_a</code></pre><p>Both are correct. However, one choice may produce a much deeper tree.</p><p>Suppose group A contains four nodes and group B contains one node.</p><p>Attach large to small</p><figure data-diagram="large-small"></figure><p>All four nodes in the larger tree become one level deeper.</p><p>Attach small to large</p><figure data-diagram="small-large"></figure><p>Only the smaller tree becomes one level deeper.</p><p>The idea is to always attach the smaller tree to the root of the larger tree.</p><h3>7.2 Maintain a size array</h3><p>In addition to the <code>parent</code> array, we maintain a <code>size</code> array.</p><pre tabindex="0"><code>parent = list(range(n))
+size = [1] * n</code></pre><p><code>size[root]</code> represents the number of nodes in the group whose representative is <code>root</code>.</p><p>Initially, each group contains one node.</p><p>After <code>union(0, 1)</code>:</p><figure data-diagram="size"></figure><p>Notice that <code>size[1]</code> is still <code>1</code>. This is fine because node <code>1</code> is no longer a root. We only maintain meaningful sizes for root nodes.</p><h3>7.3 Implementation</h3><pre tabindex="0"><code>def union(a, b):
+    root_a = find(a)
+    root_b = find(b)
+
+    if root_a == root_b:
+        return False
+
+    # Ensure root_a represents the larger group
+    if size[root_a] &lt; size[root_b]:
+        root_a, root_b = root_b, root_a
+
+    # Attach smaller tree to larger tree
+    parent[root_b] = root_a
+
+    # Update the size of the larger group
+    size[root_a] += size[root_b]
+
+    return True</code></pre><p>Why is this effective? Whenever a node becomes one level deeper, the size of its new group at least doubles.</p><p>Therefore, even without path compression, the maximum tree height is bounded by:</p><p><strong>h ≤ ⌊log₂ n⌋</strong></p><p>This reduces the worst-case time of <code>find()</code> from O(n) to O(log n).</p><h3>7.4 Union by size vs. Union by rank</h3><p>These are two alternative optimization techniques.</p><div class="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">Union by size</th><th scope="col">Union by rank</th></tr></thead><tbody><tr><td>Additional array</td><td><code>size</code></td><td><code>rank</code></td></tr><tr><td>What it stores</td><td>Number of nodes</td><td>Upper bound on tree height</td></tr><tr><td>Merge strategy</td><td>Smaller group to larger group</td><td>Lower-rank tree to higher-rank tree</td></tr><tr><td>Initialization</td><td>All ones</td><td>All zeros</td></tr><tr><td>Complexity</td><td>Same</td><td>Same</td></tr><tr><td>Advantage</td><td>Easy to understand; provides group size</td><td>Directly controls tree height</td></tr></tbody></table></div><p>I recommend learning <strong>union by size</strong> first because its intuition and implementation are simpler.</p></section><section id="section-8"><h2>8. Complete reusable Union-Find template</h2><p>This is the implementation I recommend using in coding interviews.</p><pre tabindex="0"><code>class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+        self.components = n
+
+    def find(self, x):
+        # Path compression
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+
+        return self.parent[x]
+
+    def union(self, a, b):
+        root_a = self.find(a)
+        root_b = self.find(b)
+
+        # Already in the same group
+        if root_a == root_b:
+            return False
+
+        # Union by size
+        if self.size[root_a] &lt; self.size[root_b]:
+            root_a, root_b = root_b, root_a
+
+        self.parent[root_b] = root_a
+        self.size[root_a] += self.size[root_b]
+        self.components -= 1
+
+        return True
+
+    def connected(self, a, b):
+        return self.find(a) == self.find(b)</code></pre><h4>Example usage</h4><pre tabindex="0"><code>uf = UnionFind(6)
+
+uf.union(0, 1)
+uf.union(2, 3)
+uf.union(1, 3)
+
+print(uf.connected(0, 3))  # True
+print(uf.connected(0, 4))  # False
+print(uf.components)       # 3
+
+print(uf.size[uf.find(0)]) # 4
+
+uf.union(0, 3)             # False
+print(uf.components)       # Still 3</code></pre><h4>Complexity</h4><div class="table-wrap"><table><thead><tr><th scope="col">Implementation</th><th scope="col">Find / Union</th></tr></thead><tbody><tr><td>Basic Union-Find</td><td>O(n) worst case</td></tr><tr><td>Union by size only</td><td>O(log n) worst case</td></tr><tr><td>Union by size + path compression</td><td>O(α(n)) amortized</td></tr></tbody></table></div><p>With both optimizations, α(n) is the inverse Ackermann function, which grows extremely slowly. For practical purposes, we can treat the operations as nearly constant time.</p><p>Initialization takes O(n) time, and the data structure requires O(n) space.</p></section><section id="section-9"><h2>9. When should we use Union-Find?</h2><p>The most important recognition signal is that <strong>the problem involves maintaining relationships between groups of elements, particularly when new connections are continuously added.</strong></p><div class="table-wrap"><table><thead><tr><th scope="col">Problem characteristic</th><th scope="col">Union-Find suitable?</th></tr></thead><tbody><tr><td>Determine whether two nodes are connected</td><td>Yes</td></tr><tr><td>Repeatedly merge groups</td><td>Yes</td></tr><tr><td>Maintain the number of connected components</td><td>Yes</td></tr><tr><td>Maintain the size of connected components</td><td>Yes</td></tr><tr><td>Detect cycles in an undirected graph</td><td>Yes</td></tr><tr><td>Find a minimum spanning tree using Kruskal</td><td>Yes</td></tr><tr><td>Find the shortest path between nodes</td><td>No</td></tr><tr><td>Find the actual path between nodes</td><td>No</td></tr><tr><td>Frequently remove edges or split groups</td><td>No</td></tr><tr><td>Determine general directed graph reachability</td><td>No</td></tr></tbody></table></div><h3>Union-Find vs. DFS/BFS</h3><p>Suppose we have an existing graph and repeatedly add new edges.</p><p><strong>DFS / BFS</strong></p><p>Explore nodes and edges to determine connectivity.</p><h4>O(V + E)</h4><p>Worst case per connectivity check.</p><p><strong>Union-Find</strong></p><p>Compare the roots of two nodes to determine connectivity.</p><h4>O(α(V))</h4><p>Amortized per connectivity check.</p><p>DFS/BFS discovers connectivity by traversing a graph. Union-Find maintains connectivity incrementally without needing to store the original graph edges.</p></section><section id="section-10"><h2>10. Apply Union-Find to our LeetCode problem</h2><p>Now we can solve <strong>1101. The Earliest Moment When Everyone Become Friends</strong> very easily using our reusable template.</p><pre tabindex="0"><code>from typing import List
+
+class Solution:
+    def earliestAcq(self, logs: List[List[int]], n: int) -&gt; int:
+        logs.sort()
+        uf = UnionFind(n)
+
+        for timestamp, a, b in logs:
+            uf.union(a, b)
+
+            if uf.components == 1:
+                return timestamp
+
+        return -1</code></pre><figure data-diagram="application"></figure><p>The problem-specific implementation becomes very simple because all connectivity logic is encapsulated inside Union-Find.</p></section><section id="section-11"><h2>11. Common pitfalls</h2><div class="table-wrap"><table><thead><tr><th scope="col">Incorrect implementation</th><th scope="col">Why it is incorrect</th></tr></thead><tbody><tr><td><code>parent[a] == parent[b]</code></td><td>Same group members may have different immediate parents. Compare roots instead.</td></tr><tr><td><code>parent[b] = a</code></td><td>May move only part of a group instead of merging entire groups.</td></tr><tr><td>Always decrease component count</td><td>Nodes may already belong to the same group.</td></tr><tr><td>Compare <code>size[a]</code> and <code>size[b]</code></td><td>Size is only meaningful at root nodes.</td></tr><tr><td>Forget to update size after union</td><td>Future unions use incorrect group sizes.</td></tr><tr><td>Forget path compression</td><td>Repeated find operations can become inefficient.</td></tr></tbody></table></div></section><section id="section-12"><h2>12. Recommended practice order</h2><div class="table-wrap"><table><thead><tr><th scope="col">Priority</th><th scope="col">Problem</th><th scope="col">Learning objective</th></tr></thead><tbody><tr><td>1</td><td><a href="https://leetcode.com/problems/number-of-provinces/">547. Number of Provinces</a></td><td>Basic find and union</td></tr><tr><td>2</td><td><a href="https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/">323. Number of Connected Components</a></td><td>Component counting</td></tr><tr><td>3</td><td><a href="https://leetcode.com/problems/the-earliest-moment-when-everyone-become-friends/">1101. Earliest Moment When Everyone Become Friends</a></td><td>Incremental connectivity</td></tr><tr><td>4</td><td><a href="https://leetcode.com/problems/redundant-connection/">684. Redundant Connection</a></td><td>Cycle detection</td></tr><tr><td>5</td><td><a href="https://leetcode.com/problems/graph-valid-tree/">261. Graph Valid Tree</a></td><td>Connectivity and cycle detection</td></tr><tr><td>6</td><td><a href="https://leetcode.com/problems/accounts-merge/">721. Accounts Merge</a></td><td>Group merging</td></tr><tr><td>7</td><td><a href="https://leetcode.com/problems/number-of-islands-ii/">305. Number of Islands II</a></td><td>Dynamic component management</td></tr><tr><td>8</td><td><a href="https://leetcode.com/problems/min-cost-to-connect-all-points/">1584. Min Cost to Connect All Points</a></td><td>Kruskal's algorithm</td></tr></tbody></table></div></section><section id="section-13"><h2>Summary: Mental model to remember</h2><p>The most fundamental idea behind Union-Find is that <strong>we can merge two entire groups by changing only one parent pointer</strong>, and we can determine whether two elements belong to the same group by comparing their roots. Everything else is an optimization of these two operations.</p></section>
+</main></div>
+<script>'use strict';
+const initial = [0, 1, 2, 3, 4, 5];
+const chain = [0, 0, 1, 2];
+const before = [0, 0, 2, 2];
+const joined = [0, 0, 0, 2];
+const forest = [0, 0, 0, 2, 4, 4];
+const path = [3, 2, 1, 0];
+const operations = [[0, 1], [2, 3], [1, 3], [4, 5], [0, 3], [3, 5]];
+const root = (parent, x) => {
+  while (parent[x] !== x) x = parent[x];
+  return x;
+};
+const states = [{ parent: initial, note: 'Start with six separate components.' }];
+for (const [a, b] of operations) {
+  const parent = states.at(-1).parent.slice();
+  const ra = root(parent, a);
+  const rb = root(parent, b);
+  parent[rb] = ra;
+  const change = ra === rb ? 'Both nodes already share root ' + ra + '. No merge.' :
+    'Attach root ' + rb + ' to root ' + ra + '.';
+  states.push({ parent, note: 'union(' + a + ', ' + b + ') — ' + change, active: [ra, rb] });
+}
+
+let diagramId = 0;
+function tree(parent, active = []) {
+  // Assign each leaf a column, and center each parent over its children.
+  const positions = [];
+  let column = 0;
+  let maxDepth = 0;
+  function place(node, depth) {
+    const children = parent.flatMap((p, child) => p === node && child !== node ? [child] : []);
+    const columns = children.map(child => place(child, depth + 1));
+    const x = columns.length ? (columns[0] + columns.at(-1)) / 2 : column++;
+    positions[node] = [x, depth];
+    maxDepth = Math.max(maxDepth, depth);
+    return x;
+  }
+  parent.forEach((p, node) => {
+    if (p === node) place(node, 0);
+  });
+  const width = Math.max(300, column * 72);
+  const height = 62 + maxDepth * 62;
+  const coordinates = positions.map(([x, depth]) => [width / 2 + (x - (column - 1) / 2) * 66, 31 + depth * 62]);
+  const marker = 'arrow-' + diagramId++;
+  const edges = coordinates.map(([x, y], node) => {
+    if (parent[node] === node) return '';
+    const [px, py] = coordinates[parent[node]];
+    const distance = Math.hypot(px - x, py - y);
+    const dx = (px - x) / distance;
+    const dy = (py - y) / distance;
+    return '<line class="edge' + (active.includes(node) && active.includes(parent[node]) ? ' visited' : '') +
+      '" x1="' + (x + 19 * dx) + '" y1="' + (y + 19 * dy) + '" x2="' + (px - 22 * dx) + '" y2="' +
+      (py - 22 * dy) + '" marker-end="url(#' + marker + ')"/>';
+  }).join('');
+  const nodes = coordinates.map(([x, y], node) => '<circle class="node' +
+    (parent[node] === node ? ' root' : '') + (active.includes(node) ? ' active' : '') +
+    '" cx="' + x + '" cy="' + y + '" r="19"/><text x="' + x + '" y="' + y + '">' + node + '</text>').join('');
+  const description = parent.map((p, x) => p === x ? x + ' is a root' : x + ' points to ' + p).join('; ');
+  return '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + description +
+    '"><defs><marker id="' + marker + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">' +
+    '<path fill="#597386" d="M0 0 L10 5 L0 10 Z"/></marker></defs>' + edges + nodes + '</svg>';
+}
+
+const figures = {
+  singletons: [{ parent: initial, note: 'Each node is its own root.' }],
+  intro: [{ parent: forest, note: 'After union(0, 1), union(2, 3), union(1, 3), and union(4, 5), the groups are {0, 1, 2, 3} and {4, 5}.' }],
+  forest: [{ parent: forest, note: 'Arrows point to parents. Shaded root nodes 0 and 4 point to themselves.' }],
+  find: path.map((x, i) => ({ parent: chain, active: path.slice(0, i + 1),
+    note: x ? 'At node ' + x + ', follow parent[' + x + '] = ' + chain[x] + '.' : 'parent[0] = 0, so find(3) returns 0.' })),
+  merge: [
+    { parent: before, note: 'Before union(1, 3), the roots are 0 and 2.' },
+    { parent: joined, note: 'After setting parent[2] = 0, node 3 reaches root 0 through node 2.' }
+  ],
+  walk: states,
+  chain: [{ parent: [0, 0, 1, 2, 3, 4], note: 'This chain takes five parent hops from node 5 to root 0.' }],
+  compress: [
+    { parent: chain, active: path, note: 'Before compression, find(3) follows 3 → 2 → 1 → 0.' },
+    { parent: [0, 0, 0, 0], active: [3, 0], note: 'After compression, find(3) follows 3 → 0.' }
+  ],
+  calls: [{ parent: chain, active: path, note: 'find(3) calls find(2), then find(1), then find(0). The base case returns 0.' }],
+  returns: [
+    { parent: chain, active: [1, 0], note: 'find(1) sets parent[1] = 0, which already held.' },
+    { parent: [0, 0, 0, 2], active: [2, 0], note: 'find(2) sets parent[2] = 0.' },
+    { parent: [0, 0, 0, 0], active: [3, 0], note: 'find(3) sets parent[3] = 0.' }
+  ],
+  'large-small': [{ parent: [4, 0, 0, 2, 4], note: 'Group A (0–3) attaches to the singleton root 4.' }],
+  'small-large': [{ parent: [0, 0, 0, 2, 0], note: 'The singleton 4 attaches to group A at root 0.' }],
+  size: [{ parent: [0, 0, 2, 3, 4, 5], note: 'size = [2, 1, 1, 1, 1, 1]. Read the merged size at root 0.' }],
+  application: [{ parent: [0, 0, 0], note: 'Example with n = 3 and logs = [[5, 1, 2], [1, 0, 1]]. After sorting, timestamp 1 leaves two components. Timestamp 5 leaves one component, so the answer is 5.' }]
+};
+for (const figure of document.querySelectorAll('[data-diagram]')) {
+  const id = figure.dataset.diagram;
+  const frames = figures[id];
+  const graphic = document.createElement('div');
+  const caption = document.createElement('figcaption');
+  const status = document.createElement('span');
+  status.setAttribute('aria-live', 'polite');
+  caption.append(status);
+  figure.append(graphic, caption);
+  let index = 0;
+  let previous, next, slider, counter;
+  if (frames.length > 1) {
+    const controls = document.createElement('div');
+    controls.className = 'controls';
+    previous = document.createElement('button');
+    next = document.createElement('button');
+    previous.textContent = 'Previous';
+    next.textContent = 'Next';
+    const label = document.createElement('label');
+    label.className = 'scrubber';
+    counter = document.createElement('span');
+    slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = '0';
+    slider.max = String(frames.length - 1);
+    slider.setAttribute('aria-label', 'Step');
+    label.append(counter, slider);
+    controls.append(previous, next, label);
+    figure.append(controls);
+    previous.addEventListener('click', () => { index--; render(); });
+    next.addEventListener('click', () => { index++; render(); });
+    slider.addEventListener('input', () => { index = Number(slider.value); render(); });
+  }
+  function render() {
+    const {parent, note, active} = frames[index];
+    graphic.innerHTML = tree(parent, active);
+    const count = parent.filter((p, node) => p === node).length;
+    const array = document.createElement('span');
+    array.className = 'array';
+    array.textContent = 'parent = [' + parent.join(', ') + ']' + (id === 'walk' ? ' · Components: ' + count : '');
+    status.replaceChildren(note, array);
+    if (slider) {
+      previous.disabled = index === 0;
+      next.disabled = index === frames.length - 1;
+      slider.value = String(index);
+      counter.textContent = (index + 1) + '/' + frames.length;
+      slider.setAttribute('aria-valuetext', 'Step ' + (index + 1) + ' of ' + frames.length);
+    }
+  }
+  render();
+}
+</script>
+</body>
+</html>
